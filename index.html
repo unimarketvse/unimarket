@@ -1,0 +1,1940 @@
+<!doctype html><html><head><meta charset=utf8><link rel="icon" href="data:,"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>UniMarket</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,700;12..96,800&family=Figtree:wght@400;500;600;700&display=swap" rel="stylesheet">
+<style>
+/* Layout concept: a bright student bazaar. Sticky top bar, a blue school
+   banner on the board, colourful subject chips, and a grid of cards whose
+   cover is tinted by subject. One colour per subject keeps it playful but scannable. */
+:root{
+  --bg:#F4F6FF; --surface:#FFFFFF; --surface-2:#F8F9FF; --ink:#10162F; --muted:#5A6283;
+  --line:#E0E5F6; --blue:#2350E0; --blue-ink:#FFFFFF; --blue-soft:#E6ECFF; --blue-deep:#173AAE;
+  --danger:#D13A2C; --danger-soft:#FDE8E5; --violet:#6B4EE6; --violet-ink:#FFFFFF; --ok:#137A4B; --ok-soft:#DDF5E8; --tile-ink:#10162F;
+  --c1:#FFC93C; --c2:#3DD6B0; --c3:#FF7A66; --c4:#FF9AD0;
+  --c5:#9C8CFF; --c6:#8DDB5F; --c7:#62C9FF;
+  --font-display:"Bricolage Grotesque","Trebuchet MS",system-ui,sans-serif;
+  --font-body:"Figtree",system-ui,"Segoe UI",sans-serif;
+  --r:18px;
+  color-scheme:light;
+}
+@media (prefers-color-scheme: dark){
+  :root:not([data-theme="light"]){
+    --bg:#0C1023; --surface:#151A33; --surface-2:#1B2140; --ink:#EEF1FF; --muted:#9BA4C9;
+    --line:#2A3158; --blue:#7090FF; --blue-ink:#0C1023; --blue-soft:#1F2850; --blue-deep:#2448C9;
+    --danger:#FF8A7D; --danger-soft:#3A1D1C; --violet:#A797FF; --violet-ink:#0C1023; --ok:#7BE0AE; --ok-soft:#163A2A; color-scheme:dark;
+  }
+}
+:root[data-theme="dark"]{
+  --bg:#0C1023; --surface:#151A33; --surface-2:#1B2140; --ink:#EEF1FF; --muted:#9BA4C9;
+  --line:#2A3158; --blue:#7090FF; --blue-ink:#0C1023; --blue-soft:#1F2850; --blue-deep:#2448C9;
+  --danger:#FF8A7D; --danger-soft:#3A1D1C; --violet:#A797FF; --violet-ink:#0C1023; --ok:#7BE0AE; --ok-soft:#163A2A; color-scheme:dark;
+}
+*,*::before,*::after{box-sizing:border-box}
+html,body{min-height:100%}
+body{background:var(--bg);color:var(--ink);font-family:var(--font-body);font-size:15px;
+  -webkit-text-size-adjust:100%}
+body::before{content:"";position:fixed;inset:0 0 auto;height:env(safe-area-inset-top,0px);
+  z-index:30;background:var(--surface)}
+h1,h2,h3,p{margin:0}
+h1,h2,h3{font-family:var(--font-display);letter-spacing:-.015em;text-wrap:balance}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer;padding:0}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{
+  outline:3px solid var(--blue);outline-offset:2px}
+.wrap{max-width:1160px;margin:0 auto;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+@media (min-width:700px){.wrap{padding-left:max(28px,env(safe-area-inset-left,0px));padding-right:max(28px,env(safe-area-inset-right,0px))}}
+
+/* ---------- logo ---------- */
+.logo{display:inline-flex;align-items:center;gap:9px;font-family:var(--font-display);
+  font-weight:800;font-size:21px;letter-spacing:-.02em}
+.logo-mark{display:grid;grid-template-columns:repeat(2,9px);gap:3px}
+.logo-mark i{width:9px;height:9px;border-radius:3px;display:block}
+.logo-mark i:nth-child(1){background:var(--blue)}
+.logo-mark i:nth-child(2){background:var(--c1);border-radius:50%}
+.logo-mark i:nth-child(3){background:var(--c3);border-radius:50%}
+.logo-mark i:nth-child(4){background:var(--c2)}
+
+/* ---------- onboarding ---------- */
+.onb{min-height:100vh;display:flex;align-items:center;justify-content:center;padding-block:40px}
+.onb-card{width:100%;max-width:580px;background:var(--surface);border:1px solid var(--line);
+  border-radius:26px;padding:34px 34px 30px;position:relative;overflow:hidden}
+.onb-card::after{content:"";position:absolute;right:-50px;top:-50px;width:160px;height:160px;
+  border-radius:50%;background:var(--c1);opacity:.9}
+.onb-card::before{content:"";position:absolute;right:58px;top:46px;width:34px;height:34px;
+  border-radius:9px;background:var(--c2);transform:rotate(18deg);z-index:1}
+.onb-card > *{position:relative;z-index:2}
+.onb-card h1{font-size:clamp(26px,5vw,34px);font-weight:800;line-height:1.1;margin:26px 0 12px;max-width:16ch}
+.hint{display:flex;gap:12px;align-items:flex-start;background:var(--blue-soft);border-radius:14px;
+  padding:13px 15px;font-size:14px;line-height:1.5;color:var(--ink);margin-bottom:22px}
+.hint svg{flex:none;width:20px;height:20px;color:var(--blue);margin-top:1px}
+.schools{display:flex;flex-direction:column;gap:9px}
+.school{display:flex;align-items:center;gap:14px;width:100%;text-align:left;padding:12px 14px;
+  border:2px solid var(--line);border-radius:14px;background:var(--surface-2);
+  transition:border-color .15s,background .15s,transform .15s}
+.school:hover{border-color:var(--blue);transform:translateX(2px)}
+.school .abbr{flex:none;min-width:58px;height:40px;padding:0 8px;border-radius:11px;display:flex;
+  align-items:center;justify-content:center;font-family:var(--font-display);font-weight:800;
+  font-size:14px;color:var(--tile-ink)}
+.school .full{flex:1;min-width:0;font-weight:600;font-size:15px;line-height:1.3}
+.school .check{flex:none;width:24px;height:24px;border-radius:50%;border:2px solid var(--line);
+  display:flex;align-items:center;justify-content:center;color:transparent}
+.school .check svg{width:14px;height:14px}
+.school.sel{border-color:var(--blue);background:var(--blue-soft)}
+.school.sel .check{background:var(--blue);border-color:var(--blue);color:var(--blue-ink)}
+.onb-actions{display:flex;gap:10px;margin-top:22px;align-items:center;flex-wrap:wrap}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:13px 22px;
+  border-radius:999px;font-weight:700;font-size:15px;transition:transform .12s,opacity .15s}
+.btn:active{transform:scale(.97)}
+.btn-primary{background:var(--blue);color:var(--blue-ink)}
+.btn-primary:disabled{opacity:.35;cursor:not-allowed}
+.btn-ghost{background:var(--surface-2);border:2px solid var(--line);color:var(--muted)}
+.btn-wide{flex:1}
+.onb-note{font-size:13px;color:var(--muted);margin-top:10px;min-height:18px}
+
+/* ---------- nav ---------- */
+.nav{position:sticky;top:env(safe-area-inset-top,0px);z-index:20;background:var(--surface);
+  border-bottom:1px solid var(--line)}
+.nav .wrap{display:flex;align-items:center;gap:14px;padding-block:13px}
+.nav-school{display:flex;align-items:center;gap:8px;margin-left:auto;padding:6px 8px 6px 6px;
+  border-radius:999px;border:1px solid var(--line);background:var(--surface-2);font-size:13.5px;min-width:0}
+.nav-school .abbr{padding:4px 9px;border-radius:999px;font-weight:800;font-family:var(--font-display);
+  font-size:12.5px;color:var(--tile-ink);flex:none}
+.nav-school .name{color:var(--muted);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:260px}
+.nav-school .chg{font-weight:700;color:var(--blue);flex:none}
+.nav-tabs{display:flex;gap:4px}
+.nav-tab{padding:9px 14px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted)}
+.nav-tab.on{background:var(--blue-soft);color:var(--blue)}
+.nav-add{padding:10px 16px;font-size:14px}
+@media (max-width:1060px){.nav-school .name{display:none}}
+@media (max-width:820px){.nav-tabs{display:none}}
+.nav-acct{display:flex;align-items:center;gap:6px}
+.nav-link{padding:9px 12px;border-radius:999px;font-weight:600;font-size:14px;color:var(--muted);white-space:nowrap}
+.nav-link:hover{color:var(--ink)}
+.nav-link.strong{color:var(--blue);border:1.5px solid var(--blue);padding:8px 14px}
+.nav-user{display:flex;align-items:center;gap:8px;padding:4px 12px 4px 4px;border-radius:999px;background:var(--blue-soft);
+  font-weight:700;font-size:14px;max-width:190px;min-width:0}
+.nav-user .ini{width:28px;height:28px;border-radius:50%;background:var(--blue);color:var(--blue-ink);display:flex;align-items:center;
+  justify-content:center;font-size:11.5px;font-family:var(--font-display);font-weight:800;flex:none}
+.nav-user .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+@media (max-width:640px){
+  .nav .wrap{flex-wrap:wrap;row-gap:10px}
+  .nav-add{order:1;margin-left:auto}
+  .nav-school{order:3;margin-left:0}
+  .nav .lang{order:5}
+  .nav-acct{order:6;margin-left:auto}
+}
+@media (max-width:420px){.nav-add .lbl{display:none}.nav-add{padding:10px 12px}}
+
+/* ---------- banner ---------- */
+.banner{background:var(--blue-deep);color:#fff;position:relative;overflow:hidden}
+.banner .wrap{position:relative;z-index:1;padding-block:34px 36px;display:flex;
+  justify-content:space-between;align-items:flex-end;gap:20px;flex-wrap:wrap}
+.banner .eyebrow{font-size:12.5px;font-weight:700;text-transform:uppercase;letter-spacing:.08em;opacity:.8}
+.banner h1{font-size:clamp(26px,4.2vw,40px);font-weight:800;line-height:1.08;margin:8px 0 10px;max-width:22ch}
+.banner p{font-size:15px;opacity:.88;max-width:52ch;line-height:1.5}
+.banner .btn{background:#fff;color:#173AAE}
+.shapes{position:absolute;inset:0;pointer-events:none}
+.shapes i{position:absolute;display:block}
+.shapes .s1{width:150px;height:150px;border-radius:50%;background:var(--c1);right:-40px;top:-60px}
+.shapes .s2{width:56px;height:56px;border-radius:14px;background:var(--c3);right:150px;top:22px;transform:rotate(-14deg)}
+.shapes .s3{width:28px;height:28px;border-radius:50%;background:var(--c2);right:96px;bottom:24px}
+.shapes .s4{width:90px;height:22px;border-radius:999px;background:var(--c4);right:250px;bottom:-8px;transform:rotate(8deg)}
+@media (max-width:700px){.shapes .s2,.shapes .s4{display:none}}
+
+/* ---------- board ---------- */
+.board{padding-block:24px 80px}
+.notice{display:flex;align-items:center;gap:10px;background:var(--ok-soft);color:var(--ok);
+  border-radius:14px;padding:12px 16px;font-weight:700;margin-bottom:18px}
+.notice svg{width:20px;height:20px;flex:none}
+.notice span{flex:1}
+.notice button{font-weight:600;font-size:13.5px;opacity:.8}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:22px}
+.chip{display:inline-flex;align-items:center;gap:8px;padding:8px 14px 8px 10px;border-radius:999px;
+  background:var(--surface);border:1.5px solid var(--line);font-weight:600;font-size:14px;transition:background .15s}
+.chip .dot{width:12px;height:12px;border-radius:50%;flex:none}
+.chip .n{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.chip.on{color:var(--tile-ink);border-color:transparent}
+.chip.on .n{color:var(--tile-ink);opacity:.7}
+.chip.all.on{background:var(--ink);color:var(--bg)}
+.chip.all.on .n{color:var(--bg)}
+.result-line{font-size:14px;color:var(--muted);margin-bottom:14px}
+.search{margin-bottom:16px}
+.search-box{position:relative}
+.search-box .ic{position:absolute;left:17px;top:50%;transform:translateY(-50%);width:20px;height:20px;color:var(--muted);pointer-events:none}
+.search-box input{width:100%;font:inherit;font-size:16px;color:var(--ink);background:var(--surface);
+  border:2px solid var(--line);border-radius:999px;padding:14px 52px 14px 48px;-webkit-appearance:none;appearance:none}
+.search-box input::placeholder{color:var(--muted)}
+.search-box input:focus{border-color:var(--blue)}
+.search-box input::-webkit-search-cancel-button{display:none}
+.search-clear{position:absolute;right:8px;top:50%;transform:translateY(-50%);width:36px;height:36px;border-radius:50%;
+  display:flex;align-items:center;justify-content:center;color:var(--muted);background:var(--surface-2)}
+.search-clear:hover{color:var(--ink)}
+.search-clear svg{width:16px;height:16px}
+.search-clear[hidden]{display:none}
+.result-line[role=status]{font-weight:700;color:var(--ink)}
+@media (max-width:700px){
+  .search{position:sticky;top:calc(env(safe-area-inset-top,0px) + var(--nav-h,64px));z-index:15;
+    background:var(--bg);padding-block:10px;margin-top:-10px}
+}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:18px}
+.card{display:flex;flex-direction:column;text-align:left;background:var(--surface);
+  border:1px solid var(--line);border-radius:var(--r);overflow:hidden;width:100%;
+  transition:transform .15s,box-shadow .15s}
+.card:hover{transform:translateY(-4px) rotate(-.4deg);box-shadow:0 18px 30px -20px rgba(16,22,47,.45)}
+.card.fresh{outline:3px solid var(--blue);outline-offset:2px}
+.cover{aspect-ratio:4/3;max-width:100%;position:relative;overflow:hidden;display:flex;
+  align-items:flex-end;padding:14px;color:var(--tile-ink)}
+.cover img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.cover .big{font-family:var(--font-display);font-weight:800;font-size:54px;line-height:.85;
+  letter-spacing:-.04em;opacity:.9;transform:rotate(-4deg);transform-origin:left bottom}
+.cover .spine{position:absolute;right:16px;top:16px;bottom:16px;width:30%;border-radius:6px 10px 10px 6px;
+  background:rgba(255,255,255,.55);box-shadow:inset 6px 0 0 rgba(16,22,47,.12)}
+.cover .free-badge{position:absolute;left:12px;top:12px;background:var(--ink);color:var(--bg);
+  font-size:11.5px;font-weight:700;padding:4px 9px;border-radius:999px;z-index:1;text-transform:uppercase;letter-spacing:.05em}
+.card-body{padding:14px 16px 16px;display:flex;flex-direction:column;gap:5px;flex:1}
+.cat{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:700;color:var(--muted);
+  text-transform:uppercase;letter-spacing:.05em}
+.cat .dot{width:8px;height:8px;border-radius:50%}
+.card h3{font-size:17px;font-weight:700;line-height:1.25;overflow-wrap:anywhere}
+.card-foot{margin-top:auto;padding-top:10px;display:flex;align-items:center;justify-content:space-between;gap:8px;flex-wrap:wrap}
+.price{font-family:var(--font-display);font-weight:800;font-size:19px;font-variant-numeric:tabular-nums}
+.price.free{color:var(--blue)}
+.cond{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;font-weight:600;color:var(--muted);
+  border:1.5px solid var(--line);border-radius:999px;padding:3px 9px 3px 7px}
+.cond i{width:7px;height:7px;border-radius:50%;display:block}
+.empty{grid-column:1/-1;text-align:center;padding:56px 20px;border:2px dashed var(--line);
+  border-radius:var(--r);color:var(--muted);line-height:1.6}
+.empty strong{display:block;font-family:var(--font-display);font-size:20px;color:var(--ink);margin-bottom:4px}
+.empty .btn{margin-top:16px}
+
+/* ---------- form ---------- */
+.page{padding-block:30px 80px}
+.form-card{max-width:680px;margin:0 auto;background:var(--surface);border:1px solid var(--line);
+  border-radius:24px;padding:30px 32px 32px}
+.form-card h1{font-size:28px;font-weight:800}
+.form-card .lead{color:var(--muted);margin-top:6px;line-height:1.5}
+.where{display:inline-flex;align-items:center;gap:8px;margin-top:14px;font-size:13.5px;
+  background:var(--blue-soft);color:var(--ink);padding:7px 12px 7px 7px;border-radius:999px}
+.where .abbr{padding:3px 8px;border-radius:999px;font-weight:800;font-family:var(--font-display);font-size:12px;color:var(--tile-ink)}
+.field{margin-top:20px;min-width:0}
+.field > label,.lbl-plain{display:block;font-size:14px;font-weight:700;margin-bottom:7px}
+.req{color:var(--danger);margin-left:2px}
+.opt{font-weight:500;color:var(--muted)}
+.help{font-size:13px;color:var(--muted);margin-top:6px;display:flex;justify-content:space-between;gap:10px}
+input[type=text],input[type=email],input[type=tel],input[type=password],textarea{
+  width:100%;font:inherit;color:var(--ink);background:var(--surface-2);border:1.5px solid var(--line);
+  border-radius:12px;padding:11px 13px}
+input:disabled{opacity:.5}
+textarea{resize:vertical;min-height:96px;line-height:1.5}
+.pick{display:flex;flex-wrap:wrap;gap:7px;border-radius:14px}
+.pick input{position:absolute;opacity:0;pointer-events:none}
+.pick label{display:inline-flex;align-items:center;gap:7px;padding:8px 13px 8px 10px;border-radius:999px;
+  border:1.5px solid var(--line);font-size:14px;font-weight:600;cursor:pointer;margin:0;background:var(--surface-2)}
+.pick label .dot{width:10px;height:10px;border-radius:50%;flex:none}
+.pick input:checked + label{color:var(--tile-ink);border-color:transparent}
+.pick.cond-pick input:checked + label{background:var(--blue);color:var(--blue-ink)}
+.pick input:focus-visible + label{outline:3px solid var(--blue);outline-offset:2px}
+.price-row{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.price-row .inp{position:relative;width:180px;max-width:100%}
+.price-row .inp input{padding-right:40px}
+.price-row .inp span{position:absolute;right:13px;top:50%;transform:translateY(-50%);color:var(--muted);font-weight:600}
+.check-row{display:flex;align-items:center;gap:8px;font-size:14px;font-weight:600}
+.check-row input{width:18px;height:18px;accent-color:var(--blue)}
+.err{display:flex;align-items:center;gap:6px;font-size:13.5px;color:var(--danger);margin-top:7px;font-weight:600}
+.err::before{content:"!";flex:none;width:16px;height:16px;border-radius:50%;background:var(--danger);color:var(--surface);
+  font-size:11px;font-weight:800;display:flex;align-items:center;justify-content:center}
+.err[hidden]{display:none}
+.has-err input[type=text],.has-err input[type=email],.has-err input[type=password],.has-err textarea{border-color:var(--danger)}
+.pw{position:relative}
+.pw input{padding-right:50px}
+.eye{position:absolute;right:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:10px;
+  display:flex;align-items:center;justify-content:center;color:var(--muted)}
+.eye:hover{color:var(--ink)}
+.eye svg{width:20px;height:20px}
+.link{color:var(--blue);font-weight:700;text-decoration:underline;text-underline-offset:2px}
+.err .link{color:inherit}
+.switch{text-align:center;margin-top:18px;font-size:14.5px;color:var(--muted)}
+
+/* ---------- modals (PB-010 login, PB-012 delete) ---------- */
+.modal-bg{position:fixed;inset:0;z-index:50;background:rgba(16,22,47,.5);display:flex;overflow-y:auto;
+  padding:max(16px,env(safe-area-inset-top,0px)) max(16px,env(safe-area-inset-right,0px)) max(16px,env(safe-area-inset-bottom,0px)) max(16px,env(safe-area-inset-left,0px))}
+.modal{position:relative;width:100%;max-width:430px;margin:auto;background:var(--surface);border:1px solid var(--line);
+  border-radius:22px;padding:28px 26px 22px}
+.modal h2{font-size:27px;font-weight:800;padding-right:36px}
+.modal .lead{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.5}
+.modal .field{margin-top:16px}
+.modal .hint{margin:14px 0 0}
+.modal-x{position:absolute;right:14px;top:14px;width:38px;height:38px;border-radius:50%;display:flex;align-items:center;
+  justify-content:center;color:var(--muted)}
+.modal-x:hover{background:var(--surface-2);color:var(--ink)}
+.modal-x svg{width:18px;height:18px}
+.btn-block{width:100%;margin-top:22px}
+.alert{display:flex;gap:10px;align-items:flex-start;margin-top:14px;padding:12px 14px;border-radius:12px;
+  background:var(--danger-soft);color:var(--danger);font-size:14px;font-weight:600;line-height:1.4}
+.alert[hidden]{display:none}
+.alert svg{width:18px;height:18px;flex:none;margin-top:1px}
+.modal .small{font-size:12.5px;color:var(--muted);text-align:center;margin-top:12px}
+.modal .small .link{font-size:13.5px}
+.modal hr{border:0;border-top:1px solid var(--line);margin:14px 0 0}
+.modal-text{margin-top:10px;line-height:1.55}
+.modal-actions{display:flex;gap:10px;margin-top:24px;flex-wrap:wrap}
+.modal-actions .btn{flex:1}
+.btn-danger{background:var(--danger);color:var(--surface)}
+.btn-danger-ghost{border:2px solid var(--danger);color:var(--danger);background:transparent}
+
+/* ---------- owner tools & my listings (PB-012) ---------- */
+.owner-box{margin-top:16px;max-width:480px;border:2px dashed var(--line);border-radius:20px;padding:18px 20px}
+.owner-box h3{font-size:16px;font-weight:800}
+.owner-box p{font-size:13.5px;color:var(--muted);margin-top:4px;line-height:1.5}
+.owner-actions{display:flex;gap:10px;flex-wrap:wrap;margin-top:14px}
+.sold-badge{display:inline-flex;align-items:center;padding:5px 12px;border-radius:999px;background:var(--ink);color:var(--bg);
+  font-weight:800;font-size:12.5px;text-transform:uppercase;letter-spacing:.06em}
+.cover .sold-badge{position:absolute;left:12px;top:12px;z-index:1;font-size:11.5px;padding:4px 9px}
+.card.sold .cover{filter:grayscale(.9);opacity:.65}
+.card.sold h3{text-decoration:line-through;text-decoration-thickness:2px;color:var(--muted)}
+.page-h1{font-size:clamp(26px,4vw,34px);font-weight:800}
+.page-lead{color:var(--muted);margin-top:6px;line-height:1.5}
+.mine-sec{margin-top:30px}
+.mine-sec h2{font-size:20px;font-weight:800;margin-bottom:14px}
+.mine-sec h2 .n{color:var(--muted);font-weight:700}
+.has-err .pick label{border-color:var(--danger)}
+.photo{border:2px dashed var(--line);border-radius:14px;padding:16px;display:flex;align-items:center;gap:14px}
+.photo img{width:84px;height:84px;object-fit:cover;border-radius:10px;flex:none}
+.photo input{display:none}
+.photo .pick-lbl{font-weight:700;color:var(--blue);cursor:pointer}
+.photo .ph-note{font-size:13px;color:var(--muted)}
+.form-actions{display:flex;gap:10px;margin-top:30px;flex-wrap:wrap}
+.req-note{font-size:13px;color:var(--muted);margin-top:14px}
+
+/* ---------- detail ---------- */
+.back{display:inline-flex;align-items:center;gap:6px;font-weight:700;color:var(--muted);margin-bottom:18px;font-size:14px}
+.back svg{width:18px;height:18px}
+.detail{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.15fr);gap:40px;align-items:start}
+.detail .cover{aspect-ratio:1/1;border-radius:24px;padding:26px}
+.detail .cover .big{font-size:110px}
+.d-head h1{font-size:clamp(26px,3.6vw,36px);font-weight:800;line-height:1.1;margin:10px 0 14px;overflow-wrap:anywhere}
+.d-meta{display:flex;align-items:center;gap:14px;flex-wrap:wrap;margin-bottom:18px}
+.d-price{font-family:var(--font-display);font-weight:800;font-size:30px;font-variant-numeric:tabular-nums}
+.d-price.free{color:var(--blue)}
+.d-meta .cond{font-size:13.5px;padding:5px 12px 5px 9px}
+.d-desc{font-size:15.5px;line-height:1.65;max-width:62ch;margin-bottom:26px;overflow-wrap:anywhere}
+.contact{border:1px solid var(--line);border-radius:20px;background:var(--surface);padding:22px 22px 20px;max-width:480px}
+.contact h2{font-size:18px;font-weight:800;margin-bottom:16px}
+.contact-in{display:flex;gap:18px;align-items:flex-start}
+.av{flex:none;width:76px;height:76px;border-radius:50%;display:flex;align-items:center;justify-content:center;color:var(--tile-ink)}
+.av svg{width:38px;height:38px}
+.c-main{flex:1;min-width:0}
+.c-name{font-weight:700;font-size:16px;margin:4px 0 10px}
+.c-row{display:flex;align-items:center;gap:10px;font-size:14.5px;min-height:36px}
+.c-row svg{flex:none;width:18px;height:18px;color:var(--muted)}
+.c-row .val{flex:1;min-width:0;word-break:break-word;user-select:all}
+.copy{flex:none;width:34px;height:34px;border-radius:10px;background:var(--blue-soft);color:var(--blue);
+  display:flex;align-items:center;justify-content:center}
+.copy svg{width:16px;height:16px;color:var(--blue)}
+.reveal{margin-top:6px;width:100%}
+.c-hidden{font-size:13.5px;color:var(--muted);margin-bottom:4px}
+
+.toast{position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom,0px));transform:translate(-50%,12px);
+  background:var(--ink);color:var(--bg);padding:11px 20px;border-radius:999px;font-weight:600;font-size:14px;
+  opacity:0;pointer-events:none;transition:.2s;z-index:40;max-width:90%;text-align:center}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+
+@media (max-width:820px){
+  .detail{grid-template-columns:1fr;gap:24px}
+  .detail .cover{aspect-ratio:16/10}
+  .detail .cover .big{font-size:80px}
+}
+@media (max-width:560px){
+  .form-card,.onb-card{padding:24px 20px;border-radius:20px}
+  .contact-in{flex-direction:column;gap:12px}
+  .av{width:60px;height:60px}
+  .grid{grid-template-columns:1fr 1fr;gap:12px}
+  .card h3{font-size:15px}
+  .cover .big{font-size:40px}
+}
+@media (max-width:360px){.grid{grid-template-columns:1fr}}
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+
+/* ---------- PB-016 language switch ---------- */
+.lang{display:inline-flex;align-items:center;flex:none;border:1.5px solid var(--line);border-radius:999px;padding:2px;
+  font-size:12.5px;font-weight:800;background:var(--surface)}
+.lang button{padding:5px 9px;border-radius:999px;color:var(--muted);letter-spacing:.03em}
+.lang button.on{background:var(--ink);color:var(--bg)}
+.lang .sep{color:var(--line);padding:0 1px;font-weight:600}
+.onb-card > .lang{position:absolute;top:18px;right:18px;z-index:3}
+
+/* ---------- PB-005 category tiles ---------- */
+.kinds{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:10px;margin-bottom:16px}
+.kind{display:flex;flex-direction:column;align-items:flex-start;gap:5px;padding:14px 14px 12px;border-radius:16px;
+  border:2px solid var(--line);background:var(--surface);text-align:left;min-width:0;transition:transform .12s,border-color .12s}
+.kind:hover{transform:translateY(-2px);border-color:var(--muted)}
+.kind .ic{font-size:26px;line-height:1}
+.kind .nm{font-weight:700;font-size:14.5px;line-height:1.25;overflow-wrap:anywhere}
+.kind .n{font-size:12.5px;color:var(--muted);font-variant-numeric:tabular-nums}
+.kind.on{border-color:var(--ink);color:var(--tile-ink)}
+.kind.on .n{color:var(--tile-ink);opacity:.75}
+.kind.all.on{background:var(--ink);color:var(--bg)}
+.kind.all.on .n{color:var(--bg)}
+@media (max-width:760px){
+  .kinds{display:flex;overflow-x:auto;padding-bottom:6px;scroll-snap-type:x proximity}
+  .kind{flex:0 0 132px;scroll-snap-align:start}
+}
+.kind-pick{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
+.kind-pick input{position:absolute;opacity:0;pointer-events:none}
+.kind-pick label{display:flex;flex-direction:column;gap:6px;padding:12px;border-radius:14px;border:2px solid var(--line);
+  background:var(--surface-2);cursor:pointer;font-weight:700;font-size:13.5px;line-height:1.25;margin:0}
+.kind-pick label .ic{font-size:24px;line-height:1}
+.kind-pick input:checked + label{border-color:var(--ink);color:var(--tile-ink)}
+.kind-pick input:focus-visible + label{outline:3px solid var(--blue);outline-offset:2px}
+.has-err .kind-pick label{border-color:var(--danger)}
+@media (max-width:560px){.kind-pick{grid-template-columns:1fr 1fr}}
+.cover .emo{font-size:58px;line-height:1;transform:rotate(-6deg);transform-origin:left bottom;position:relative}
+.detail .cover .emo{font-size:110px}
+@media (max-width:560px){.cover .emo{font-size:42px}}
+.dims{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.dims input{width:88px}
+.dims span{color:var(--muted);font-weight:700}
+.has-err .dims input{border-color:var(--danger)}
+.specs{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 16px;margin:0 0 20px;font-size:14.5px}
+.specs dt{color:var(--muted);font-weight:600}
+.specs dd{margin:0;overflow-wrap:anywhere}
+
+/* ---------- own listings & report ---------- */
+.btn-sm{padding:9px 14px;font-size:13.5px}
+.btn-violet{background:var(--violet);color:var(--violet-ink)}
+.mine-item{display:flex;flex-direction:column;gap:8px;min-width:0}
+.mine-actions{display:flex;gap:6px;flex-wrap:wrap}
+.mine-actions .btn{flex:1 1 auto}
+.sold-badge.hid{background:var(--danger);color:var(--surface)}
+.report-btn{display:inline-flex;align-items:center;gap:7px;margin-top:18px;color:var(--muted);font-weight:600;font-size:14px;
+  text-decoration:underline;text-underline-offset:3px}
+.report-btn:hover{color:var(--danger)}
+.report-btn svg{width:16px;height:16px}
+.reasons{display:flex;flex-direction:column;gap:8px;margin-top:14px}
+.reason{display:flex;gap:10px;align-items:center;padding:11px 13px;border:1.5px solid var(--line);border-radius:12px;
+  cursor:pointer;font-weight:600;font-size:14px;margin:0;line-height:1.3}
+.reason input{accent-color:var(--violet);width:18px;height:18px;flex:none;margin:0}
+.reason:has(input:checked){border-color:var(--violet);background:var(--surface-2)}
+.has-err .reason{border-color:var(--danger)}
+.modal .btn-block + .notice{margin-top:14px}
+select{width:100%;font:inherit;color:var(--ink);background:var(--surface-2);border:1.5px solid var(--line);border-radius:12px;padding:11px 13px}
+
+/* ---------- PB-014 admin ---------- */
+.adm-banner{display:flex;gap:10px;align-items:flex-start;background:var(--danger-soft);color:var(--danger);padding:12px 14px;
+  border-radius:12px;font-weight:700;font-size:14px;margin:14px 0 10px;line-height:1.4}
+.adm-banner svg{width:20px;height:20px;flex:none}
+.adm-list{display:flex;flex-direction:column;gap:14px}
+.adm-item{display:grid;grid-template-columns:132px minmax(0,1fr);gap:18px;background:var(--surface);border:1px solid var(--line);
+  border-radius:18px;padding:16px}
+.adm-thumb{display:block;width:100%;border-radius:12px;overflow:hidden}
+.adm-thumb .cover{aspect-ratio:1/1;padding:10px}
+.adm-thumb .cover .emo{font-size:44px}
+.adm-item h3{font-size:18px;font-weight:800;overflow-wrap:anywhere}
+.adm-meta{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px 18px;margin:10px 0 14px;font-size:14px}
+.adm-meta dt{font-size:11.5px;font-weight:700;color:var(--muted);text-transform:uppercase;letter-spacing:.05em}
+.adm-meta dd{margin:3px 0 0;overflow-wrap:anywhere;line-height:1.4}
+.adm-actions{display:flex;gap:8px;flex-wrap:wrap}
+.st{display:inline-flex;padding:3px 10px;border-radius:999px;font-weight:700;font-size:12.5px}
+.st.on{background:var(--ok-soft);color:var(--ok)}
+.st.off{background:var(--danger-soft);color:var(--danger)}
+@media (max-width:560px){.adm-item{grid-template-columns:1fr}.adm-thumb .cover{aspect-ratio:16/9}}
+
+/* ---------- PB-011 edit ---------- */
+.kind-pick.locked label{cursor:not-allowed}
+.kind-pick.locked input:not(:checked) + label{opacity:.4}
+.photo-rm{display:block;margin-top:4px;color:var(--danger);font-weight:600;font-size:13.5px}
+.photo-rm[hidden]{display:none}
+.edited{font-size:13px;color:var(--muted);margin:-8px 0 14px}
+
+/* ---------- multiple photos ---------- */
+.ph-grid{display:flex;flex-wrap:wrap;gap:10px}
+.ph-item{position:relative;width:104px;height:104px;border-radius:12px;overflow:hidden;background:var(--surface-2);border:1px solid var(--line)}
+.ph-item img{width:100%;height:100%;object-fit:cover;display:block}
+.ph-x{position:absolute;top:5px;right:5px;width:28px;height:28px;border-radius:50%;background:rgba(16,22,47,.72);color:#fff;
+  display:flex;align-items:center;justify-content:center}
+.ph-x svg{width:14px;height:14px}
+.ph-main{position:absolute;left:5px;bottom:5px;background:var(--ink);color:var(--bg);font-size:11px;font-weight:700;padding:2px 7px;border-radius:999px}
+.ph-add{width:104px;height:104px;border:2px dashed var(--line);border-radius:12px;display:flex;flex-direction:column;align-items:center;
+  justify-content:center;gap:4px;color:var(--blue);font-weight:700;font-size:13px;cursor:pointer;text-align:center;padding:6px;margin:0}
+.ph-add:hover{border-color:var(--blue)}
+#w-photos .ph-note{margin-top:8px}
+.ph-count{position:absolute;right:10px;bottom:10px;z-index:1;display:inline-flex;align-items:center;gap:4px;background:rgba(16,22,47,.72);
+  color:#fff;font-size:12px;font-weight:700;padding:3px 8px;border-radius:999px}
+.ph-count svg{width:14px;height:14px}
+.gallery .cover{position:relative}
+.gal-nav{position:absolute;top:50%;transform:translateY(-50%);z-index:2;width:42px;height:42px;border-radius:50%;
+  background:rgba(255,255,255,.9);color:#10162F;display:flex;align-items:center;justify-content:center;box-shadow:0 4px 14px rgba(16,22,47,.25)}
+.gal-nav svg{width:20px;height:20px}
+.gal-nav.prev{left:12px}.gal-nav.next{right:12px}.gal-nav.next svg{transform:rotate(180deg)}
+.gal-pos{position:absolute;right:12px;bottom:12px;z-index:2;background:rgba(16,22,47,.72);color:#fff;font-size:12.5px;font-weight:700;
+  padding:3px 9px;border-radius:999px}
+.gal-thumbs{display:flex;gap:8px;margin-top:10px;overflow-x:auto;padding-bottom:4px}
+.gal-th{flex:none;width:72px;height:72px;border-radius:10px;overflow:hidden;border:2px solid transparent;opacity:.7}
+.gal-th.on{border-color:var(--blue);opacity:1}
+.gal-th img{width:100%;height:100%;object-fit:cover;display:block}
+
+.nav-tab,.nav-add,.nav-link{white-space:nowrap}
+@media (max-width:1240px){.nav-school .name{display:none}}
+</style>
+
+<div id="app"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<script src="config.js"></script>
+<script src="sb.js"></script>
+<script src="images.js"></script>
+<script>
+(function(){
+"use strict";
+/* =====================================================================
+   PB-016 — one dictionary for every text in the app.
+   To add or change a text: add the same key to both `cs` and `en`.
+   Placeholders in {braces} are filled in by t(key, {name: value}).
+   Not translated on purpose: school names, "UniMarket", and anything
+   users type (title, author, description, contact, report detail).
+   ===================================================================== */
+var DICT = {
+cs: {
+  lang_aria:"Jazyk", lang_cs:"CZ", lang_en:"EN",
+  nav_board:"Nástěnka", nav_mine:"Moje inzeráty", nav_profile:"Můj profil", nav_login:"Přihlásit se",
+  nav_logout:"Odhlásit", nav_register:"Registrovat se", nav_add:"Přidat inzerát", nav_change:"Změnit",
+  nav_admin:"Správa nahlášení",
+  close:"Zavřít", back:"Zpět", cancel:"Zrušit", save:"Uložit", cont:"Pokračovat",
+  req_note:"povinné pole", optional:"(nepovinné)", all:"Vše", free:"Zdarma", price:"{n} Kč",
+  sold:"Prodáno", hidden_badge:"Skrytý",
+
+  onb_title:"Ze které školy jsi?", onb_change:"Změnit školu", onb_why:"Proč vybírat školu?",
+  onb_why_txt:"Na nástěnce pak uvidíš jen inzeráty od studentů tvé školy. Tvůj výběr si zapamatujeme a změnit ho můžeš kdykoli nahoře v liště.",
+  onb_school_aria:"Škola", onb_go:"Pokračovat na nástěnku", onb_go_s:"Pokračovat na nástěnku {s}",
+  onb_note:"Nejdřív vyber svou školu, pak můžeš pokračovat.", welcome_board:"Vítej na nástěnce {s}",
+
+  board_eyebrow:"Nástěnka · {s}", board_count:"{n} {w} od studentů tvé školy.",
+  board_count_loading:"Inzeráty od studentů tvé školy.",
+  w_1:"inzerát", w_2:"inzeráty", w_5:"inzerátů",
+  kinds_aria:"Kategorie", subj_all:"Všechny předměty", subj_aria:"Filtrovat podle předmětu",
+  cat_line:"Kategorie: {c} · {n} {w}", subj_line:"{k} z {n} {w} v předmětu {s}",
+  empty_cat:"V této kategorii zatím nic není.", show_all:"Zobrazit vše",
+  empty_subj_t:"V tomhle předmětu zatím nic není", empty_subj:"Zkus jiný předmět, nebo přidej první inzerát ty.",
+  empty_board_t:"Na nástěnce {s} zatím nic není", empty_board:"Buď první, kdo sem něco přidá.",
+  loading_t:"Načítám inzeráty…", loading:"Chvilku strpení.",
+  slow_t:"Inzeráty se zatím nepodařilo načíst", slow:"Zkontroluj připojení k internetu. Jakmile se spojení obnoví, objeví se tu samy.",
+  off_t:"Inzeráty teď nejdou zobrazit", off:"Web je jen pro tým UniMarket. Otevři ho přihlášený na claude.ai účtem, kterému majitel webu dal přístup.",
+
+  search_ph:"Hledej učebnici, autora nebo obor…", search_aria:"Hledat inzeráty", search_clear_aria:"Smazat hledaný text",
+  found:"Nalezeno: {n} {w}", nohit_t:"Pro tenhle výraz jsme nic nenašli.", nohit_tip:"Zkus kratší výraz nebo zruš filtr oboru.",
+  cancel_search:"Zrušit hledání", photo_alt:"Fotka: {t}",
+
+  category:"Kategorie", cat_books:"Učebnice a školní věci", cat_dorm:"Koleje a nábytek", cat_elec:"Elektronika", cat_other:"Ostatní",
+  cond_nova:"Nová", cond_zachovala:"Zachovalá", cond_pouzita:"Použitá", cond_poskozena:"Poškozená",
+  work_ok:"Plně funkční", work_defect:"S vadou",
+
+  form_title:"Přidat inzerát", form_lead:"Nabídni věc, kterou už nepotřebuješ.", form_where:"Inzerát se zobrazí na nástěnce {s}",
+  f_cat:"Kategorie", e_cat:"Vyberte kategorii.",
+  f_name:"Název", f_name_ph:"Např. Mikroekonomie – učebnice", f_name_help:"Stručně a výstižně, ať to zájemci snadno najdou.", e_name:"Vyplňte název.",
+  f_subject:"Předmět / obor", e_subject:"Vyberte předmět.",
+  f_author:"Autor", f_author_ph:"Např. J. Soukupová a kol.",
+  f_dims:"Rozměry (š × h × v, cm)", dim_w:"Šířka v cm", dim_d:"Hloubka v cm", dim_h:"Výška v cm", e_dims:"Zadejte rozměry v celých centimetrech.",
+  f_place:"Místo předání", f_place_ph:"Např. kolej Jarov",
+  f_brand:"Značka a model", f_brand_ph:"Např. Casio fx-991CE X",
+  f_working:"Funkční stav", e_working:"Uveďte, zda je zařízení plně funkční.",
+  f_price:"Cena", price_ph:"Např. 150", currency:"Kč", f_free:"Dávám zdarma", e_price:"Zadejte platnou cenu (kladné číslo).",
+  f_cond:"Stav", e_cond:"Vyberte stav.",
+  f_contact:"Kontakt", contact_ph:"E-mail nebo telefon, např. jmeno@vse.cz",
+  contact_help:"Zájemci ho uvidí až po kliknutí na „Zobrazit kontakt“ v detailu inzerátu.", e_contact:"Zadejte platný e-mail nebo telefonní číslo.",
+  f_desc:"Popis", desc_ph:"Stav, vydání, kde si to zájemce vyzvedne…",
+  f_photo:"Fotka", photo_pick:"Vybrat fotku", photo_again:"Vybrat jinou fotku", photo_note:"Fotka pomůže, aby si tvého inzerátu někdo všiml.",
+  photo_prev_alt:"Náhled fotky",
+  submit_add:"Přidat inzerát", saving:"Ukládám…", added:"Inzerát byl úspěšně přidán.",
+  err_save:"Inzerát se nepodařilo uložit. Zkus to znovu.", err_perm_add:"Nemáš oprávnění přidávat inzeráty. Požádej majitele webu o přístup.",
+  err_quota:"Databáze je plná, inzerát teď nejde uložit.", err_nodb:"Web teď nemá spojení s databází.",
+  photo_fail:"Fotku se nepodařilo nahrát, inzerát se uloží bez ní.",
+
+  back_board:"Zpět na nástěnku", back_mine:"Zpět na moje inzeráty", back_admin:"Zpět na správu nahlášení",
+  no_desc:"Prodávající k inzerátu nepřidal další popis.",
+  contact_t:"Kontakt na prodávajícího", contact_hidden:"Kontakt je skrytý, aby se k němu nedostali roboti.",
+  show_contact:"Zobrazit kontakt", copy_aria:"Kopírovat kontakt", copied:"Zkopírováno: {v}",
+  copy_fallback:"Text je označený, zkopíruj ho Ctrl+C", student_of:"Student {s}",
+  d_author:"Autor", d_dims:"Rozměry", d_place:"Místo předání", d_brand:"Značka a model", d_working:"Funkční stav",
+  dims_fmt:"{w} × {d} × {h} cm",
+  report_btn:"Nahlásit inzerát",
+  owner_t:"Správa inzerátu", owner_p:"Tento inzerát je tvůj. Až věc prodáš, označ ho jako prodaný, aby zmizel z nástěnky.",
+  owner_p_sold:"Inzerát je označený jako prodaný, takže ho na nástěnce nikdo nevidí.",
+  owner_p_hidden:"Inzerát skryl administrátor, takže ho na nástěnce nikdo nevidí.",
+  edit:"Upravit", edit_title:"Upravit inzerát", edit_lead:"Změň, co potřebuješ. Kategorii po vytvoření inzerátu změnit nejde.",
+  save_changes:"Uložit změny", edited:"Inzerát byl upraven.", edited_on:"Upraveno dne {d}",
+  edit_fail:"Změny se nepodařilo uložit. Zkuste to prosím znovu.", photo_remove:"Odebrat fotku",
+  cat_locked:"Kategorii po vytvoření inzerátu změnit nejde.", photo_fail_edit:"Fotku se nepodařilo nahrát, ostatní změny se uloží.",
+  f_photos:"Fotky", photos_note:"Až 5 fotek. První fotka se ukáže na nástěnce.", photo_add:"Přidat fotky", photo_more:"Přidat další",
+  photo_limit:"Můžeš přidat nejvýš 5 fotek.", photo_n:"Fotka {n}", photo_main:"Hlavní", photo_remove_n:"Odebrat fotku {n}",
+  photo_count:"Počet fotek: {n}", photo_of:"Fotka {n} z {m}: {t}", gal_prev:"Předchozí fotka", gal_next:"Další fotka",
+  mark_sold:"Označit jako prodané", reactivate:"Znovu aktivovat", del:"Smazat",
+  confirm_sold_t:"Označit jako prodané", confirm_sold:"Opravdu chcete označit tento inzerát jako prodaný?",
+  confirm_del_t:"Smazat inzerát", confirm_del:"Opravdu chcete tento inzerát smazat?",
+  sold_ok:"Inzerát byl označen jako prodaný.", sold_fail:"Inzerát se nepodařilo označit jako prodaný. Zkuste to prosím znovu.",
+  already_sold:"Inzerát již byl označen jako prodaný.", no_perm:"K této akci nemáte oprávnění.",
+  del_ok:"Inzerát byl úspěšně smazán.", del_fail:"Inzerát se nepodařilo smazat. Zkuste to prosím znovu.",
+  react_ok:"Inzerát je znovu vidět na nástěnce.", change_fail:"Změnu se nepodařilo uložit. Zkus to znovu.",
+  working:"Pracuji…",
+
+  mine_t:"Moje inzeráty", mine_lead:"Prodané inzeráty se na nástěnce nezobrazují. Tady je najdeš a můžeš je znovu aktivovat.",
+  mine_active:"Aktivní", mine_sold:"Prodané", mine_active_empty:"Teď nemáš žádný aktivní inzerát.",
+  mine_sold_empty:"Zatím nemáš nic označeného jako prodané.", mine_empty_t:"Zatím nemáš žádné inzeráty",
+  mine_empty:"Přidej první věc, kterou už nepotřebuješ.",
+
+  login_t:"Přihlášení", login_lead:"Přihlas se ke svému účtu a získej přístup ke svým inzerátům.",
+  login_hint_form:"Inzerát můžeš přidat, až když se přihlásíš. Nemáš účet? Zaregistruj se níže.",
+  f_email:"E-mail", f_pw:"Heslo", email_ph:"např. jan.novak@email.cz", login_btn:"Přihlásit se",
+  login_fail:"Nepodařilo se přihlásit. Zkontrolujte zadaný e-mail a heslo.",
+  login_school:"Vybraná škola zůstane po přihlášení zachována.", no_reset:"Obnovení hesla zatím není k dispozici.",
+  no_account:"Nemáte účet?", no_account_link:"Zaregistrujte se",
+  login_ok:"Úspěšně jste se přihlásili.", logged_out:"Byli jste odhlášeni.",
+  e_email_empty:"Zadejte prosím e-mailovou adresu.", e_email:"Zadejte platnou e-mailovou adresu.",
+  e_pw_empty:"Zadejte prosím heslo.", e_pw_short:"Heslo musí obsahovat alespoň 8 znaků.",
+  e_exists:"Tento e-mail je již zaregistrovaný.", e_exists_link:"Zkuste se přihlásit.",
+  e_tech:"Registraci se nepodařilo dokončit. Zkuste to prosím znovu.",
+  eye_show:"Zobrazit heslo", eye_hide:"Skrýt heslo",
+  reg_t:"Registrace", reg_lead:"Vytvoř si účet, abys mohl(a) přidávat inzeráty.",
+  reg_school:"Registruješ se na {s}. Školu můžeš později změnit v profilu.",
+  reg_pw_help:"Aspoň 8 znaků. Web je školní prototyp, nepoužívej heslo, které máš jinde.",
+  reg_btn:"Registrovat se", reg_busy:"Vytvářím účet…", have_account:"Už máte účet?", have_account_link:"Přihlaste se",
+  reg_ok:"Registrace proběhla úspěšně. Vítejte na UniMarketu!",
+  reg_perm:"Nemáš oprávnění vytvořit účet. Požádej majitele webu o přístup.",
+
+  prof_t:"Můj profil", prof_email:"E-mail", prof_school:"Škola", prof_school_help:"Podle školy se ti zobrazuje nástěnka.",
+  prof_saved:"Škola byla změněna.", prof_admin:"Máš roli administrátora.",
+
+  rep_t:"Nahlášení inzerátu", rep_lead:"Vyber jeden důvod, proč inzerát nahlašuješ.",
+  r_spam:"Spam nebo opakovaný inzerát", r_offensive:"Nevhodný nebo urážlivý obsah", r_price:"Podezřelá nebo zavádějící cena",
+  r_unrelated:"Inzerát nesouvisí se studentským bazarem", r_fraud:"Podezření na podvod", r_other:"Jiný důvod",
+  rep_detail:"Upřesněte prosím důvod", e_reason:"Vyberte důvod nahlášení.", e_required:"Toto pole je povinné.",
+  rep_btn:"Odeslat nahlášení", rep_busy:"Odesílám…",
+  rep_thanks:"Děkujeme za nahlášení. Inzerát prověříme a v případě porušení pravidel podnikneme potřebné kroky.",
+  rep_fail:"Nahlášení se nepodařilo odeslat. Zkuste to prosím znovu.", rep_continue:"Pokračovat v prohlížení",
+
+  adm_t:"Správa nahlášení", adm_demo:"Ukázkový administrátorský režim – nejde o skutečné zabezpečení.",
+  adm_lead:"Inzeráty, které někdo nahlásil. Nahlášený inzerát zůstává vidět, dokud nerozhodneš jinak.",
+  adm_name:"Název inzerátu", adm_photo:"Fotografie produktu", adm_seller:"Jméno prodávajícího", adm_reason:"Důvod nahlášení",
+  adm_date:"Datum nahlášení", adm_count:"Počet nahlášení", adm_status:"Stav inzerátu",
+  st_active:"Aktivní", st_hidden:"Skrytý",
+  adm_hide:"Skrýt inzerát", adm_show:"Znovu zveřejnit", adm_del:"Smazat inzerát", adm_dismiss:"Zamítnout nahlášení",
+  adm_empty:"Žádná nahlášení.", adm_del_yes:"Ano, smazat",
+  adm_hidden_ok:"Inzerát je skrytý.", adm_shown_ok:"Inzerát je znovu zveřejněný.",
+  adm_dismissed:"Nahlášení bylo zamítnuto.", adm_deleted:"Inzerát byl smazán.", seller_unknown:"Neuvedeno",
+  adm_open:"Otevřít detail",
+
+  subj_vse_eko:"Ekonomie", subj_vse_fin:"Účetnictví a finance", subj_vse_man:"Management a marketing",
+  subj_vse_mat:"Matematika a statistika", subj_vse_inf:"Informatika", subj_vse_jaz:"Jazyky", subj_vse_pra:"Právo",
+  subj_uk_pra:"Právo", subj_uk_med:"Medicína", subj_uk_psy:"Psychologie", subj_uk_fil:"Filozofie a historie",
+  subj_uk_pri:"Přírodní vědy", subj_uk_jaz:"Jazyky", subj_uk_mat:"Matematika",
+  subj_cvut_mat:"Matematika", subj_cvut_fyz:"Fyzika", subj_cvut_prg:"Programování", subj_cvut_ele:"Elektrotechnika",
+  subj_cvut_sta:"Stavebnictví", subj_cvut_arc:"Architektura", subj_cvut_jaz:"Jazyky",
+  subj_vscht_che:"Obecná chemie", subj_vscht_org:"Organická chemie", subj_vscht_fch:"Fyzikální chemie",
+  subj_vscht_bio:"Biochemie", subj_vscht_mat:"Matematika", subj_vscht_fyz:"Fyzika", subj_vscht_jaz:"Jazyky",
+  subj_czu_bot:"Botanika", subj_czu_zoo:"Zoologie", subj_czu_zem:"Zemědělství", subj_czu_les:"Lesnictví",
+  subj_czu_eko:"Ekonomika a provoz", subj_czu_ekl:"Ekologie", subj_czu_jaz:"Jazyky",
+  subj_unknown:"Ostatní"
+},
+en: {
+  lang_aria:"Language", lang_cs:"CZ", lang_en:"EN",
+  nav_board:"Board", nav_mine:"My listings", nav_profile:"My profile", nav_login:"Log in",
+  nav_logout:"Log out", nav_register:"Sign up", nav_add:"Add listing", nav_change:"Change",
+  nav_admin:"Report management",
+  close:"Close", back:"Back", cancel:"Cancel", save:"Save", cont:"Continue",
+  req_note:"required field", optional:"(optional)", all:"All", free:"Free", price:"{n} CZK",
+  sold:"Sold", hidden_badge:"Hidden",
+
+  onb_title:"Which university are you from?", onb_change:"Change school", onb_why:"Why choose a university?",
+  onb_why_txt:"The board will then show only listings from students at your university. We'll remember your choice, and you can change it any time in the top bar.",
+  onb_school_aria:"University", onb_go:"Continue to the board", onb_go_s:"Continue to the {s} board",
+  onb_note:"Choose your university first, then you can continue.", welcome_board:"Welcome to the {s} board",
+
+  board_eyebrow:"Board · {s}", board_count:"{n} {w} from students at your university.",
+  board_count_loading:"Listings from students at your university.",
+  w_1:"listing", w_2:"listings", w_5:"listings",
+  kinds_aria:"Category", subj_all:"All subjects", subj_aria:"Filter by subject",
+  cat_line:"Category: {c} · {n} {w}", subj_line:"{k} of {n} {w} in {s}",
+  empty_cat:"There's nothing in this category yet.", show_all:"Show all",
+  empty_subj_t:"Nothing in this subject yet", empty_subj:"Try another subject, or add the first listing yourself.",
+  empty_board_t:"The {s} board is empty so far", empty_board:"Be the first to add something.",
+  loading_t:"Loading listings…", loading:"Just a moment.",
+  slow_t:"Listings couldn't be loaded yet", slow:"Check your internet connection. They'll appear here as soon as you're back online.",
+  off_t:"Listings can't be shown right now", off:"This site is for the UniMarket team only. Open it signed in to claude.ai with an account the site owner has given access to.",
+
+  search_ph:"Search for a textbook, author or field…", search_aria:"Search listings", search_clear_aria:"Clear search text",
+  found:"Found: {n} {w}", nohit_t:"We couldn't find anything for this search.", nohit_tip:"Try a shorter term or clear the category filter.",
+  cancel_search:"Clear search", photo_alt:"Photo: {t}",
+
+  category:"Category", cat_books:"Textbooks & school supplies", cat_dorm:"Dorm & furniture", cat_elec:"Electronics", cat_other:"Other",
+  cond_nova:"New", cond_zachovala:"Well-kept", cond_pouzita:"Used", cond_poskozena:"Damaged",
+  work_ok:"Fully working", work_defect:"Has a defect",
+
+  form_title:"Add a listing", form_lead:"Offer something you no longer need.", form_where:"The listing will appear on the {s} board",
+  f_cat:"Category", e_cat:"Choose a category.",
+  f_name:"Title", f_name_ph:"E.g. Microeconomics – textbook", f_name_help:"Keep it short and clear so people can find it.", e_name:"Enter a title.",
+  f_subject:"Subject / field", e_subject:"Choose a subject.",
+  f_author:"Author", f_author_ph:"E.g. J. Smith et al.",
+  f_dims:"Dimensions (W × D × H, cm)", dim_w:"Width in cm", dim_d:"Depth in cm", dim_h:"Height in cm", e_dims:"Enter the dimensions in whole centimetres.",
+  f_place:"Handover place", f_place_ph:"E.g. Jarov dorm",
+  f_brand:"Brand and model", f_brand_ph:"E.g. Casio fx-991CE X",
+  f_working:"Working condition", e_working:"Please state whether the device is fully working.",
+  f_price:"Price", price_ph:"E.g. 150", currency:"CZK", f_free:"Giving it away for free", e_price:"Enter a valid price (a positive number).",
+  f_cond:"Condition", e_cond:"Choose a condition.",
+  f_contact:"Contact", contact_ph:"E-mail or phone, e.g. name@vse.cz",
+  contact_help:"People will see it only after clicking “Show contact” in the listing detail.", e_contact:"Enter a valid e-mail address or phone number.",
+  f_desc:"Description", desc_ph:"Condition, edition, where to pick it up…",
+  f_photo:"Photo", photo_pick:"Choose a photo", photo_again:"Choose another photo", photo_note:"A photo helps your listing get noticed.",
+  photo_prev_alt:"Photo preview",
+  submit_add:"Add listing", saving:"Saving…", added:"The listing was added successfully.",
+  err_save:"The listing couldn't be saved. Please try again.", err_perm_add:"You don't have permission to add listings. Ask the site owner for access.",
+  err_quota:"The database is full, so the listing can't be saved right now.", err_nodb:"The site isn't connected to the database right now.",
+  photo_fail:"The photo couldn't be uploaded, so the listing will be saved without it.",
+
+  back_board:"Back to the board", back_mine:"Back to my listings", back_admin:"Back to report management",
+  no_desc:"The seller didn't add a description.",
+  contact_t:"Seller contact", contact_hidden:"The contact is hidden to keep it away from bots.",
+  show_contact:"Show contact", copy_aria:"Copy contact", copied:"Copied: {v}",
+  copy_fallback:"The text is selected, copy it with Ctrl+C", student_of:"{s} student",
+  d_author:"Author", d_dims:"Dimensions", d_place:"Handover place", d_brand:"Brand and model", d_working:"Working condition",
+  dims_fmt:"{w} × {d} × {h} cm",
+  report_btn:"Report listing",
+  owner_t:"Manage listing", owner_p:"This listing is yours. Once you sell the item, mark it as sold so it disappears from the board.",
+  owner_p_sold:"This listing is marked as sold, so nobody sees it on the board.",
+  owner_p_hidden:"An admin has hidden this listing, so nobody sees it on the board.",
+  edit:"Edit", edit_title:"Edit listing", edit_lead:"Change what you need. The category can't be changed after the listing is created.",
+  save_changes:"Save changes", edited:"The listing was updated.", edited_on:"Edited on {d}",
+  edit_fail:"The changes couldn't be saved. Please try again.", photo_remove:"Remove photo",
+  cat_locked:"The category can't be changed after the listing is created.", photo_fail_edit:"The photo couldn't be uploaded; your other changes will be saved.",
+  f_photos:"Photos", photos_note:"Up to 5 photos. The first one is shown on the board.", photo_add:"Add photos", photo_more:"Add more",
+  photo_limit:"You can add up to 5 photos.", photo_n:"Photo {n}", photo_main:"Main", photo_remove_n:"Remove photo {n}",
+  photo_count:"Number of photos: {n}", photo_of:"Photo {n} of {m}: {t}", gal_prev:"Previous photo", gal_next:"Next photo",
+  mark_sold:"Mark as sold", reactivate:"Reactivate", del:"Delete",
+  confirm_sold_t:"Mark as sold", confirm_sold:"Are you sure you want to mark this listing as sold?",
+  confirm_del_t:"Delete listing", confirm_del:"Are you sure you want to delete this listing?",
+  sold_ok:"The listing was marked as sold.", sold_fail:"The listing couldn't be marked as sold. Please try again.",
+  already_sold:"This listing has already been marked as sold.", no_perm:"You don't have permission to do this.",
+  del_ok:"The listing was deleted successfully.", del_fail:"The listing couldn't be deleted. Please try again.",
+  react_ok:"The listing is visible on the board again.", change_fail:"The change couldn't be saved. Please try again.",
+  working:"Working…",
+
+  mine_t:"My listings", mine_lead:"Sold listings aren't shown on the board. You'll find them here and can reactivate them.",
+  mine_active:"Active", mine_sold:"Sold", mine_active_empty:"You have no active listings right now.",
+  mine_sold_empty:"Nothing marked as sold yet.", mine_empty_t:"You have no listings yet",
+  mine_empty:"Add the first thing you no longer need.",
+
+  login_t:"Log in", login_lead:"Log in to your account to access your listings.",
+  login_hint_form:"You need to log in to add a listing. No account? Sign up below.",
+  f_email:"E-mail", f_pw:"Password", email_ph:"e.g. jan.novak@email.cz", login_btn:"Log in",
+  login_fail:"We couldn't log you in. Check your e-mail and password.",
+  login_school:"Your selected university stays the same after you log in.", no_reset:"Password reset isn't available yet.",
+  no_account:"Don't have an account?", no_account_link:"Sign up",
+  login_ok:"You have successfully logged in.", logged_out:"You have been logged out.",
+  e_email_empty:"Please enter your e-mail address.", e_email:"Please enter a valid e-mail address.",
+  e_pw_empty:"Please enter your password.", e_pw_short:"Your password must be at least 8 characters long.",
+  e_exists:"This e-mail is already registered.", e_exists_link:"Try logging in.",
+  e_tech:"We couldn't complete your registration. Please try again.",
+  eye_show:"Show password", eye_hide:"Hide password",
+  reg_t:"Sign up", reg_lead:"Create an account so you can add listings.",
+  reg_school:"You're signing up at {s}. You can change your university later in your profile.",
+  reg_pw_help:"At least 8 characters. This is a school prototype, so don't reuse a password you use elsewhere.",
+  reg_btn:"Sign up", reg_busy:"Creating account…", have_account:"Already have an account?", have_account_link:"Log in",
+  reg_ok:"Registration successful. Welcome to UniMarket!",
+  reg_perm:"You don't have permission to create an account. Ask the site owner for access.",
+
+  prof_t:"My profile", prof_email:"E-mail", prof_school:"University", prof_school_help:"The board you see depends on your university.",
+  prof_saved:"Your university has been changed.", prof_admin:"You have the administrator role.",
+
+  rep_t:"Reporting a listing", rep_lead:"Choose one reason why you're reporting this listing.",
+  r_spam:"Spam or duplicate listing", r_offensive:"Inappropriate or offensive content", r_price:"Suspicious or misleading price",
+  r_unrelated:"Listing is unrelated to a student marketplace", r_fraud:"Suspected fraud", r_other:"Other reason",
+  rep_detail:"Please specify the reason", e_reason:"Choose a reason for the report.", e_required:"This field is required.",
+  rep_btn:"Submit report", rep_busy:"Sending…",
+  rep_thanks:"Thank you for your report. We will review the listing and take the necessary action if the rules have been violated.",
+  rep_fail:"The report couldn't be sent. Please try again.", rep_continue:"Continue browsing",
+
+  adm_t:"Report management", adm_demo:"Demo admin mode – this is not real security.",
+  adm_lead:"Listings that someone has reported. A reported listing stays visible until you decide otherwise.",
+  adm_name:"Listing title", adm_photo:"Product photo", adm_seller:"Seller name", adm_reason:"Reason for report",
+  adm_date:"Report date", adm_count:"Number of reports", adm_status:"Listing status",
+  st_active:"Active", st_hidden:"Hidden",
+  adm_hide:"Hide listing", adm_show:"Republish", adm_del:"Delete listing", adm_dismiss:"Dismiss report",
+  adm_empty:"No reports.", adm_del_yes:"Yes, delete",
+  adm_hidden_ok:"The listing is hidden.", adm_shown_ok:"The listing has been republished.",
+  adm_dismissed:"The report was dismissed.", adm_deleted:"The listing was deleted.", seller_unknown:"Not given",
+  adm_open:"Open detail",
+
+  subj_vse_eko:"Economics", subj_vse_fin:"Accounting and Finance", subj_vse_man:"Management and Marketing",
+  subj_vse_mat:"Mathematics and Statistics", subj_vse_inf:"Computer Science", subj_vse_jaz:"Languages", subj_vse_pra:"Law",
+  subj_uk_pra:"Law", subj_uk_med:"Medicine", subj_uk_psy:"Psychology", subj_uk_fil:"Philosophy and History",
+  subj_uk_pri:"Natural Sciences", subj_uk_jaz:"Languages", subj_uk_mat:"Mathematics",
+  subj_cvut_mat:"Mathematics", subj_cvut_fyz:"Physics", subj_cvut_prg:"Programming", subj_cvut_ele:"Electrical Engineering",
+  subj_cvut_sta:"Civil Engineering", subj_cvut_arc:"Architecture", subj_cvut_jaz:"Languages",
+  subj_vscht_che:"General Chemistry", subj_vscht_org:"Organic Chemistry", subj_vscht_fch:"Physical Chemistry",
+  subj_vscht_bio:"Biochemistry", subj_vscht_mat:"Mathematics", subj_vscht_fyz:"Physics", subj_vscht_jaz:"Languages",
+  subj_czu_bot:"Botany", subj_czu_zoo:"Zoology", subj_czu_zem:"Agriculture", subj_czu_les:"Forestry",
+  subj_czu_eko:"Economics and Operations", subj_czu_ekl:"Ecology", subj_czu_jaz:"Languages",
+  subj_unknown:"Other"
+}
+};
+var LANG_KEY = "unimarket_lang";
+var LANG = "cs";
+try{ var savedLang = localStorage.getItem(LANG_KEY); if(savedLang === "cs" || savedLang === "en") LANG = savedLang; }catch(e){}
+function t(key, vars){
+  var s = (DICT[LANG] && DICT[LANG][key] != null) ? DICT[LANG][key] : (DICT.cs[key] != null ? DICT.cs[key] : key);
+  if(vars) s = s.replace(/\{(\w+)\}/g, function(m, k){ return vars[k] != null ? vars[k] : m; });
+  return s;
+}
+/* Czech: 1 inzerát, 2–4 inzeráty, 5+ (and 0) inzerátů. English: 1 listing, otherwise listings. */
+function w(n){ return n === 1 ? t("w_1") : (n >= 2 && n <= 4 ? t("w_2") : t("w_5")); }
+function locale(){ return LANG === "cs" ? "cs-CZ" : "en-GB"; }
+function fmtDate(ms){ try{ return new Date(ms).toLocaleDateString(locale(), {day:"numeric", month:"numeric", year:"numeric"}); }catch(e){ return ""; } }
+
+var KEY = "unimarket_v4";
+var PALETTE = ["var(--c1)","var(--c2)","var(--c3)","var(--c4)","var(--c5)","var(--c6)","var(--c7)"];
+
+/* Each school has its own subject list (names live in DICT as subj_<school>_<id>).
+   The subject filter on the board and the subject picker in the form read this one list. */
+function subj(list){ return list.map(function(id,i){ return {id:id, color:PALETTE[i%PALETTE.length]}; }); }
+var SCHOOLS = [
+  {id:"vse", abbr:"VŠE", full:"Vysoká škola ekonomická v Praze", color:"var(--c7)", subjects:subj(["eko","fin","man","mat","inf","jaz","pra"])},
+  {id:"uk", abbr:"UK", full:"Univerzita Karlova", color:"var(--c3)", subjects:subj(["pra","med","psy","fil","pri","jaz","mat"])},
+  {id:"cvut", abbr:"ČVUT", full:"České vysoké učení technické v Praze", color:"var(--c5)", subjects:subj(["mat","fyz","prg","ele","sta","arc","jaz"])},
+  {id:"vscht", abbr:"VŠCHT", full:"Vysoká škola chemicko-technologická v Praze", color:"var(--c2)", subjects:subj(["che","org","fch","bio","mat","fyz","jaz"])},
+  {id:"czu", abbr:"ČZU", full:"Česká zemědělská univerzita v Praze", color:"var(--c6)", subjects:subj(["bot","zoo","zem","les","eko","ekl","jaz"])}
+];
+/* PB-005: the same four categories for every school. Listings saved before PB-005 have no category and count as books. */
+var CATS = [
+  {id:"books", icon:"📚", color:"var(--c1)"},
+  {id:"dorm",  icon:"🛏️", color:"var(--c4)"},
+  {id:"elec",  icon:"💻", color:"var(--c5)"},
+  {id:"other", icon:"📦", color:"var(--c7)"}
+];
+var CONDITIONS = [
+  {id:"nova", color:"var(--c6)"}, {id:"zachovala", color:"var(--c2)"},
+  {id:"pouzita", color:"var(--c1)"}, {id:"poskozena", color:"var(--c3)"}
+];
+var REASONS = ["spam","offensive","price","unrelated","fraud","other"];
+
+/* Kept in this browser only: chosen school and who is signed in here.
+   Listings, accounts and reports are shared by the whole team through the artifact's database. */
+function load(){
+  var st = {school:null, me:null};
+  try{ var raw = JSON.parse(localStorage.getItem(KEY)||"null"); if(raw){ st.school = raw.school || null; st.me = raw.me || null; } }catch(e){}
+  if(!st.school){ ["unimarket_v3","unimarket_v2"].forEach(function(k){
+    try{ var o = JSON.parse(localStorage.getItem(k)||"null"); if(o && o.school && !st.school) st.school = o.school; }catch(e){} }); }
+  if(st.me && !st.me.h) st.me = null;   /* sessions from before the session check: log in again */
+  st.listings = [];
+  return st;
+}
+var S = load();
+function save(){ try{ localStorage.setItem(KEY, JSON.stringify({school:S.school, me:S.me})); }catch(e){} }
+/* PROTOTYPE ONLY: password stored as a simple hash, not real security. */
+function hp(email, pw){ var s = email + "|unimarket|" + pw, h1 = 5381, h2 = 52711;
+  for(var i=0;i<s.length;i++){ var c = s.charCodeAt(i); h1 = ((h1*33) ^ c) >>> 0; h2 = ((h2*31) + c) >>> 0; }
+  return h1.toString(16) + h2.toString(16); }
+function curUser(){ return S.me || null; }
+function isAdmin(){ return !!(S.me && S.me.role === "admin"); }
+function displayName(u){ return (u && (u.name || String(u.email||"").split("@")[0])) || ""; }
+/* A photo reference is an uploaded asset id, a bundled sample image path (img/…), or a small data: URL */
+var MAX_PHOTOS = 5;
+function refSrc(p){ p = String(p || "");
+  return /^data:image\/(jpeg|png|webp);base64,/.test(p) ? p
+    : /^[0-9a-f]{32}$/.test(p) ? SB.blobUrl(p)
+    : /^img(-[a-z]+)?\/[a-z0-9_\-]+\.(jpg|jpeg|png|webp)$/.test(p) ? ((window.UM_IMG && window.UM_IMG[p]) || p) : ""; }
+function photoRefs(l){ var a = Array.isArray(l.photos) ? l.photos.slice(0, MAX_PHOTOS) : [];
+  if(!a.length && l.photo) a = [l.photo]; return a.filter(function(p){ return !!refSrc(p); }); }
+function photoSrc(l){ var r = photoRefs(l); return r.length ? refSrc(r[0]) : ""; }
+
+var modal = null, modalArg = null, afterLogin = null, loginPrefill = "", notice = null, backTo = "board";
+var view = S.school ? "board" : "onboard";
+var pending = S.school;
+var activeKind = "all", activeSubj = "all";
+var detailId = null;
+var revealed = {};
+var formPhotos = [], formCat = null, editId = null, galIdx = 0;
+var freshId = null;
+var REPORTS = [];
+
+var app = document.getElementById("app");
+var toastEl = document.getElementById("toast"), toastT;
+function toast(m, ms){ toastEl.textContent = m; toastEl.classList.add("show"); clearTimeout(toastT);
+  toastT = setTimeout(function(){ toastEl.classList.remove("show"); }, ms || 2800); }
+function esc(s){ return String(s==null?"":s).replace(/[&<>"']/g,function(c){return {"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c];}); }
+function school(id){ return SCHOOLS.find(function(s){return s.id===(id||S.school);}); }
+function catOf(l){ var id = (l && l.cat) || "books"; return CATS.find(function(c){ return c.id===id; }) || CATS[3]; }
+function catName(id){ return t("cat_" + id); }
+function subjName(sid, id){ return DICT.cs["subj_"+sid+"_"+id] != null ? t("subj_"+sid+"_"+id) : t("subj_unknown"); }
+function subjectOf(l){ var sc = school(l.school); var s = sc && sc.subjects.find(function(x){return x.id===l.subject;});
+  return s ? {id:s.id, color:s.color, name:subjName(sc.id, s.id)} : null; }
+function condOf(id){ return CONDITIONS.find(function(c){return c.id===id;}) || CONDITIONS[2]; }
+function priceTxt(l){ return l.free ? t("free") : t("price", {n:Number(l.price||0).toLocaleString(locale())}); }
+/* Public board: this school, not sold, not hidden by an admin */
+function mine(){ return S.listings.filter(function(l){ return l.school === S.school && !l.sold && !l.hidden; }); }
+var query = "", searchT = null;
+function isEmail(v){ return /^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(v); }
+function isPhone(v){ if(!/^\+?[\d\s\-()]+$/.test(v)) return false; var d = v.replace(/\D/g,""); return d.length>=9 && d.length<=15; }
+
+var I = {
+  check:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5l4.5 4.5L19 7.5"/></svg>',
+  ok:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9.5"/><path d="M7.5 12.5l3 3 6-6.5"/></svg>',
+  info:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="9.5"/><path d="M12 11v6M12 7.5v.01"/></svg>',
+  back:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg>',
+  mail:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="2.5"/><path d="M3.5 6.5l8.5 6.5 8.5-6.5"/></svg>',
+  phone:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"><path d="M5 4h4l2 5-2.5 1.5a11 11 0 005 5L15 13l5 2v4a1 1 0 01-1 1A16 16 0 014 5a1 1 0 011-1z"/></svg>',
+  user:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round"><circle cx="12" cy="8.5" r="4"/><path d="M4.5 20c1.2-3.6 4-5.5 7.5-5.5s6.3 1.9 7.5 5.5"/></svg>',
+  copy:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><rect x="8" y="8" width="12" height="12" rx="2.5"/><path d="M16 8V5.5A1.5 1.5 0 0014.5 4h-9A1.5 1.5 0 004 5.5v9A1.5 1.5 0 005.5 16H8"/></svg>',
+  plus:'<svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg>',
+  eye:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 12S6 5.5 12 5.5 21.5 12 21.5 12 18 18.5 12 18.5 2.5 12 2.5 12z"/><circle cx="12" cy="12" r="3"/></svg>',
+  eyeOff:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M10.6 5.6A9.6 9.6 0 0112 5.5c6 0 9.5 6.5 9.5 6.5a16 16 0 01-3 3.7M6.6 6.6A16 16 0 002.5 12s3.5 6.5 9.5 6.5a9 9 0 004.4-1.1"/><path d="M9.9 9.9a3 3 0 004.2 4.2M3 3l18 18"/></svg>',
+  x:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg>',
+  flag:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 21V4M5 4h11l-2 4 2 4H5"/></svg>',
+  cam:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg>',
+  shield:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 3l8 3v6c0 4.5-3.4 8.2-8 9-4.6-.8-8-4.5-8-9V6z"/></svg>'
+};
+function initials(n){ return String(n||"?").trim().split(/[\s.@_-]+/).filter(Boolean).slice(0,2).map(function(p){return p.charAt(0);}).join("").toUpperCase(); }
+function vNotice(){ return notice ? '<div class="notice" role="status">'+I.ok+'<span>'+esc(t(notice))+'</span><button id="closeNotice">'+esc(t("close"))+'</button></div>' : ''; }
+var LOGO = '<span class="logo"><span class="logo-mark"><i></i><i></i><i></i><i></i></span>UniMarket</span>';
+/* PB-016 language switch "CZ | EN" */
+function vLang(){
+  return '<div class="lang" role="group" aria-label="'+esc(t("lang_aria"))+'">'
+    + '<button type="button" data-lang="cs" class="'+(LANG==="cs"?'on':'')+'" aria-pressed="'+(LANG==="cs")+'" lang="cs">'+esc(t("lang_cs"))+'</button>'
+    + '<span class="sep" aria-hidden="true">|</span>'
+    + '<button type="button" data-lang="en" class="'+(LANG==="en"?'on':'')+'" aria-pressed="'+(LANG==="en")+'" lang="en">'+esc(t("lang_en"))+'</button></div>';
+}
+function setLang(l){
+  if(l !== "cs" && l !== "en" || l === LANG) return;
+  LANG = l; try{ localStorage.setItem(LANG_KEY, l); }catch(e){}
+  clearTimeout(toastT); toastEl.classList.remove("show"); toastEl.textContent = "";
+  document.documentElement.lang = l;
+  var y = window.scrollY; render(); window.scrollTo(0, y);
+}
+
+/* ---------- onboarding (PB-006) ---------- */
+function vOnboard(){
+  var changing = !!S.school;
+  return '<div class="wrap"><div class="onb"><div class="onb-card" role="group" aria-labelledby="onbTitle">'
+    + vLang() + LOGO
+    + '<h1 id="onbTitle">'+esc(t(changing ? "onb_change" : "onb_title"))+'</h1>'
+    + '<div class="hint">'+I.info+'<span><strong>'+esc(t("onb_why"))+'</strong> '+esc(t("onb_why_txt"))+'</span></div>'
+    + '<div class="schools" role="radiogroup" aria-label="'+esc(t("onb_school_aria"))+'">'
+    + SCHOOLS.map(function(s){
+        var sel = pending === s.id;
+        return '<button type="button" class="school'+(sel?' sel':'')+'" role="radio" aria-checked="'+sel+'" data-pick="'+s.id+'">'
+          + '<span class="abbr" style="background:'+s.color+'">'+esc(s.abbr)+'</span>'
+          + '<span class="full">'+esc(s.full)+'</span>'
+          + '<span class="check">'+I.check+'</span></button>';
+      }).join("")
+    + '</div>'
+    + '<div class="onb-actions">'
+    + (changing ? '<button class="btn btn-ghost" id="onbCancel">'+esc(t("back"))+'</button>' : '')
+    + '<button class="btn btn-primary btn-wide" id="onbGo"'+(pending?'':' disabled')+'>'
+    + esc(pending ? t("onb_go_s", {s:school(pending).abbr}) : t("onb_go"))+'</button>'
+    + '</div>'
+    + '<p class="onb-note">'+(pending ? '' : esc(t("onb_note")))+'</p>'
+    + '</div></div></div>';
+}
+
+/* ---------- nav ---------- */
+function vNav(){
+  var s = school(), u = curUser();
+  var acct = u
+    ? '<button class="nav-user" id="openProfile" title="'+esc(t("nav_profile"))+'"><span class="ini">'+esc(initials(displayName(u)))+'</span><span class="nm">'+esc(displayName(u))+'</span></button>'
+      + '<button class="nav-link" id="logout">'+esc(t("nav_logout"))+'</button>'
+    : '<button class="nav-link" id="openLogin">'+esc(t("nav_login"))+'</button>'
+      + '<button class="nav-link strong" id="openRegister">'+esc(t("nav_register"))+'</button>';
+  var tab = function(v, label, on){ return '<button class="nav-tab'+(on?' on':'')+'" data-go="'+v+'">'+esc(t(label))+'</button>'; };
+  return '<header class="nav"><div class="wrap">'
+    + '<button id="logoHome" aria-label="'+esc(t("nav_board"))+'">'+LOGO+'</button>'
+    + '<nav class="nav-tabs">'+tab("board","nav_board", view==="board"||(view==="detail"&&backTo==="board"))
+    + (u ? tab("mine","nav_mine", view==="mine"||(view==="detail"&&backTo==="mine")) : '')
+    + '</nav>'
+    + '<div class="nav-school"><span class="abbr" style="background:'+s.color+'">'+esc(s.abbr)+'</span>'
+    + '<span class="name">'+esc(s.full)+'</span><button class="chg" id="chgSchool">'+esc(t("nav_change"))+'</button></div>'
+    + '<div class="nav-acct">'+acct+'</div>'
+    + vLang()
+    + '<button class="btn btn-primary nav-add" data-go="form">'+I.plus+'<span class="lbl">'+esc(t("nav_add"))+'</span></button>'
+    + '</div></header>';
+}
+
+/* ---------- board (PB-001, PB-004, PB-005) ---------- */
+function cover(l, big){
+  var k = catOf(l), s = k.id === "books" ? subjectOf(l) : null;
+  return '<div class="cover" style="background:'+(s ? s.color : k.color)+'">'
+    + '<span class="spine"></span><span class="emo" aria-hidden="true">'+k.icon+'</span>'
+    + (photoSrc(l) ? '<img src="'+esc(photoSrc(l))+'" alt="'+esc(t("photo_alt",{t:l.name}))+'" onerror="this.remove()">' : '')
+    + (!big && photoRefs(l).length > 1 ? '<span class="ph-count" aria-label="'+esc(t("photo_count",{n:photoRefs(l).length}))+'">'+I.cam+photoRefs(l).length+'</span>' : '')
+    + (l.sold ? '<span class="sold-badge">'+esc(t("sold"))+'</span>'
+      : l.hidden ? '<span class="sold-badge hid">'+esc(t("hidden_badge"))+'</span>'
+      : (l.free && !big ? '<span class="free-badge">'+esc(t("free"))+'</span>' : ''))
+    + '</div>';
+}
+function condBadge(id){ var c = condOf(id); return '<span class="cond"><i style="background:'+c.color+'"></i>'+esc(t("cond_"+c.id))+'</span>'; }
+function norm(s){ return String(s||"").toLowerCase().normalize("NFD").replace(/[̀-ͯ]/g,""); }
+function qNorm(){ return norm(query).replace(/\s+/g," ").trim(); }
+function qActive(){ return qNorm().length >= 2; }
+function vSearch(){
+  return '<div class="search" role="search"><div class="search-box">'
+    + '<svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></svg>'
+    + '<input type="search" id="q" autocomplete="off" enterkeyhint="search" aria-label="'+esc(t("search_aria"))+'" placeholder="'+esc(t("search_ph"))+'" value="'+esc(query)+'">'
+    + '<button type="button" class="search-clear" id="clearSearch" aria-label="'+esc(t("search_clear_aria"))+'"'+(query?'':' hidden')+'>'
+    + '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M6 6l12 12M18 6L6 18"/></svg></button>'
+    + '</div></div>';
+}
+function cardLabel(l){
+  var k = catOf(l), s = k.id === "books" ? subjectOf(l) : null;
+  return '<span class="cat"><span class="dot" style="background:'+(s ? s.color : k.color)+'"></span>'+esc(s ? s.name : catName(k.id))
+    + (l.school!==S.school ? ' · '+esc(school(l.school).abbr) : '')+'</span>';
+}
+function cardHTML(l){
+  return '<button class="card'+(l.id===freshId?' fresh':'')+(l.sold||l.hidden?' sold':'')+'" data-open="'+esc(l.id)+'">' + cover(l)
+    + '<div class="card-body">'+cardLabel(l)
+    + '<h3>'+esc(l.name)+'</h3>'
+    + '<div class="card-foot"><span class="price'+(l.free?' free':'')+'">'+esc(priceTxt(l))+'</span>'+condBadge(l.cond)+'</div>'
+    + '</div></button>';
+}
+function vStatus(){
+  var k = dbState === "loading" ? "loading" : dbState === "slow" ? "slow" : "off";
+  return '<div class="empty"><strong>'+esc(t(k+"_t"))+'</strong>'+esc(t(k))+'</div>';
+}
+/* All board filters combine (AND): school, category, subject (books only), search */
+function searchHay(l){
+  var s = subjectOf(l);
+  return [norm(l.author), norm(s && s.name), norm(l.desc), norm(l.brand), norm(l.place),
+    norm(DICT.cs["cat_"+catOf(l).id]), norm(DICT.en["cat_"+catOf(l).id])];
+}
+function boardItems(){
+  var items = mine().slice().reverse()
+    .filter(function(l){ return activeKind==="all" || catOf(l).id===activeKind; })
+    .filter(function(l){ return activeKind!=="books" || activeSubj==="all" || l.subject===activeSubj; });
+  if(qActive()){
+    var q = qNorm();
+    items = items.map(function(l,i){
+      var r = norm(l.name).indexOf(q) > -1 ? 0 : searchHay(l).some(function(h){ return h.indexOf(q) > -1; }) ? 1 : -1;
+      return {l:l, r:r, i:i};
+    }).filter(function(x){ return x.r >= 0; })
+      .sort(function(a,b){ return a.r - b.r || a.i - b.i; })
+      .map(function(x){ return x.l; });
+  }
+  return items;
+}
+function vResults(){
+  var s = school(), all = mine();
+  if(dbState !== "ready" && !S.listings.length) return vStatus();
+  var items = boardItems(), cards = items.map(cardHTML).join("");
+  if(qActive()){
+    if(!items.length){
+      return '<div class="empty no-hit" role="status"><strong>'+esc(t("nohit_t"))+'</strong>'
+        + esc(t("nohit_tip"))+'<br><button class="btn btn-primary" id="cancelSearch">'+esc(t("cancel_search"))+'</button></div>';
+    }
+    return '<p class="result-line" role="status">'+esc(t("found",{n:items.length, w:w(items.length)}))+'</p>'
+      + '<div class="grid">'+cards+'</div>';
+  }
+  var line = "";
+  if(activeKind !== "all"){
+    line = '<p class="result-line" role="status">'+esc(t("cat_line",{c:catName(activeKind), n:items.length, w:w(items.length)}))+'</p>';
+    var inKind = all.filter(function(l){ return catOf(l).id===activeKind; });
+    if(!inKind.length){
+      return line + '<div class="empty"><strong>'+esc(t("empty_cat"))+'</strong><button class="btn btn-primary" id="showAll">'+esc(t("show_all"))+'</button></div>';
+    }
+    if(activeKind==="books" && activeSubj!=="all" && !items.length){
+      return line + '<div class="empty"><strong>'+esc(t("empty_subj_t"))+'</strong>'+esc(t("empty_subj"))
+        + '<br><button class="btn btn-primary" data-go="form">'+I.plus+esc(t("nav_add"))+'</button></div>';
+    }
+  }
+  if(!items.length){
+    return '<div class="grid"><div class="empty"><strong>'+esc(t("empty_board_t",{s:s.abbr}))+'</strong>'+esc(t("empty_board"))
+      + '<br><button class="btn btn-primary" data-go="form">'+I.plus+esc(t("nav_add"))+'</button></div></div>';
+  }
+  return line + '<div class="grid">'+cards+'</div>';
+}
+function vFilters(){
+  var s = school(), all = mine();
+  var counts = {}; all.forEach(function(l){ var k = catOf(l).id; counts[k] = (counts[k]||0) + 1; });
+  var tile = function(id, icon, label, n, color){
+    var on = activeKind === id;
+    return '<button type="button" class="kind'+(id==="all"?' all':'')+(on?' on':'')+'" data-kind="'+id+'" aria-pressed="'+on+'"'
+      + (on && color ? ' style="background:'+color+'"' : '')+'>'
+      + '<span class="ic" aria-hidden="true">'+icon+'</span><span class="nm">'+esc(label)+'</span>'
+      + '<span class="n">'+n+' '+esc(w(n))+'</span></button>';
+  };
+  var html = '<div class="kinds" role="group" aria-label="'+esc(t("kinds_aria"))+'">'
+    + tile("all", "🗂️", t("all"), all.length, null)
+    + CATS.map(function(c){ return tile(c.id, c.icon, catName(c.id), counts[c.id]||0, c.color); }).join("")
+    + '</div>';
+  if(activeKind === "books"){
+    var books = all.filter(function(l){ return catOf(l).id==="books"; });
+    var sc = {}; books.forEach(function(l){ sc[l.subject] = (sc[l.subject]||0) + 1; });
+    html += '<div class="chips" role="group" aria-label="'+esc(t("subj_aria"))+'">'
+      + '<button class="chip all'+(activeSubj==="all"?' on':'')+'" data-subj="all">'+esc(t("subj_all"))+' <span class="n">'+books.length+'</span></button>'
+      + s.subjects.filter(function(c){ return sc[c.id] || activeSubj===c.id; }).map(function(c){
+          var on = activeSubj===c.id;
+          return '<button class="chip'+(on?' on':'')+'" data-subj="'+c.id+'"'+(on?' style="background:'+c.color+'"':'')+'>'
+            + '<span class="dot" style="background:'+c.color+'"></span>'+esc(subjName(s.id, c.id))+' <span class="n">'+(sc[c.id]||0)+'</span></button>';
+        }).join("")
+      + '</div>';
+  }
+  return html;
+}
+function updateResults(){ var r = document.getElementById("results"); if(r) r.innerHTML = vResults(); }
+
+function vBoard(){
+  var s = school(), n = mine().length;
+  return '<section class="banner"><div class="shapes"><i class="s1"></i><i class="s2"></i><i class="s3"></i><i class="s4"></i></div>'
+    + '<div class="wrap"><div><div class="eyebrow">'+esc(t("board_eyebrow",{s:s.abbr}))+'</div>'
+    + '<h1>'+esc(s.full)+'</h1>'
+    + '<p>'+esc(dbState==="ready" || n ? t("board_count",{n:n, w:w(n)}) : t("board_count_loading"))+'</p></div>'
+    + '<button class="btn" data-go="form">'+I.plus+esc(t("nav_add"))+'</button></div></section>'
+    + '<main class="board"><div class="wrap">'
+    + vNotice()
+    + vSearch()
+    + vFilters()
+    + '<div id="results">'+vResults()+'</div>'
+    + '</div></main>';
+}
+
+/* ---------- form (PB-002 + PB-005) ---------- */
+function req(){ return '<span class="req">*</span>'; }
+function opt(){ return ' <span class="opt">'+esc(t("optional"))+'</span>'; }
+function errBox(k, key){ return '<div class="err" id="e-'+k+'" hidden>'+esc(t(key))+'</div>'; }
+/* PB-011: the same form adds a new listing or edits one of your own (category stays fixed) */
+function editListing(){ return editId ? (S.listings.find(function(x){ return x.id === editId; }) || null) : null; }
+function vCatFields(){
+  var s = school(), E = editListing() || {};
+  var subjSchool = E.school ? school(E.school) : s;
+  if(formCat === "books"){
+    return '<div class="field" id="w-subject"><span class="lbl-plain" id="l-subject">'+esc(t("f_subject"))+req()+'</span>'
+      + '<div class="pick" role="radiogroup" aria-labelledby="l-subject">'
+      + subjSchool.subjects.map(function(c){
+          var on = E.subject === c.id;
+          return '<input type="radio" name="subject" id="fs-'+c.id+'" value="'+c.id+'"'+(on?' checked':'')+'>'
+            + '<label for="fs-'+c.id+'" data-color="'+c.color+'"'+(on?' style="background:'+c.color+'"':'')+'><span class="dot" style="background:'+c.color+'"></span>'+esc(subjName(subjSchool.id, c.id))+'</label>';
+        }).join("")
+      + '</div>'+errBox("subject","e_subject")+'</div>'
+      + '<div class="field"><label for="f-author">'+esc(t("f_author"))+opt()+'</label>'
+      + '<input type="text" id="f-author" maxlength="80" placeholder="'+esc(t("f_author_ph"))+'" value="'+esc(E.author||"")+'"></div>';
+  }
+  if(formCat === "dorm"){
+    var dv = function(k){ return E.dims && E.dims[k] ? esc(E.dims[k]) : ""; };
+    return '<div class="field" id="w-dims"><span class="lbl-plain" id="l-dims">'+esc(t("f_dims"))+opt()+'</span>'
+      + '<div class="dims" role="group" aria-labelledby="l-dims">'
+      + '<input type="text" inputmode="numeric" id="f-dim-w" maxlength="4" aria-label="'+esc(t("dim_w"))+'" placeholder="80" value="'+dv("w")+'"><span>×</span>'
+      + '<input type="text" inputmode="numeric" id="f-dim-d" maxlength="4" aria-label="'+esc(t("dim_d"))+'" placeholder="30" value="'+dv("d")+'"><span>×</span>'
+      + '<input type="text" inputmode="numeric" id="f-dim-h" maxlength="4" aria-label="'+esc(t("dim_h"))+'" placeholder="120" value="'+dv("h")+'"><span>cm</span>'
+      + '</div>'+errBox("dims","e_dims")+'</div>'
+      + '<div class="field"><label for="f-place">'+esc(t("f_place"))+opt()+'</label>'
+      + '<input type="text" id="f-place" maxlength="80" placeholder="'+esc(t("f_place_ph"))+'" value="'+esc(E.place||"")+'"></div>';
+  }
+  if(formCat === "elec"){
+    return '<div class="field"><label for="f-brand">'+esc(t("f_brand"))+opt()+'</label>'
+      + '<input type="text" id="f-brand" maxlength="80" placeholder="'+esc(t("f_brand_ph"))+'" value="'+esc(E.brand||"")+'"></div>'
+      + '<div class="field" id="w-working"><span class="lbl-plain" id="l-working">'+esc(t("f_working"))+req()+'</span>'
+      + '<div class="pick cond-pick" role="radiogroup" aria-labelledby="l-working">'
+      + ["ok","defect"].map(function(v){
+          return '<input type="radio" name="working" id="fw-'+v+'" value="'+v+'"'+(E.working===v?' checked':'')+'><label for="fw-'+v+'">'+esc(t("work_"+v))+'</label>';
+        }).join("")
+      + '</div>'+errBox("working","e_working")+'</div>';
+  }
+  return '';
+}
+function vPhotoBox(){
+  var full = formPhotos.length >= MAX_PHOTOS;
+  return '<div class="ph-grid">'
+    + formPhotos.map(function(p, i){
+        return '<div class="ph-item"><img src="'+esc(p.url)+'" alt="'+esc(t("photo_n",{n:i+1}))+'">'
+          + (i === 0 ? '<span class="ph-main">'+esc(t("photo_main"))+'</span>' : '')
+          + '<button type="button" class="ph-x" data-ph-rm="'+i+'" aria-label="'+esc(t("photo_remove_n",{n:i+1}))+'">'+I.x+'</button></div>';
+      }).join("")
+    + (full ? '' : '<label class="ph-add" for="f-photo">'+I.plus+'<span>'+esc(t(formPhotos.length ? "photo_more" : "photo_add"))+'</span></label>')
+    + '</div>' + (full ? '<p class="ph-note">'+esc(t("photo_limit"))+'</p>' : '');
+}
+function vForm(){
+  var E = editListing(), s = E ? school(E.school) : school();
+  return '<main class="page"><div class="wrap"><div class="form-card">'
+    + (E ? '<button class="back" data-go="detail">'+I.back+esc(t("back"))+'</button>' : '')
+    + '<h1>'+esc(t(E ? "edit_title" : "form_title"))+'</h1>'
+    + '<p class="lead">'+esc(t(E ? "edit_lead" : "form_lead"))+'</p>'
+    + '<div class="where"><span class="abbr" style="background:'+s.color+'">'+esc(s.abbr)+'</span>'+esc(t("form_where",{s:s.full}))+'</div>'
+    + '<form id="lf" novalidate>'
+
+    + '<div class="field" id="w-cat"><span class="lbl-plain" id="l-cat">'+esc(t("f_cat"))+(E ? '' : req())+'</span>'
+    + '<div class="kind-pick'+(E?' locked':'')+'" role="radiogroup" aria-labelledby="l-cat">'
+    + CATS.map(function(c){
+        var on = formCat===c.id;
+        return '<input type="radio" name="cat" id="fc-'+c.id+'" value="'+c.id+'"'+(on?' checked':'')+(E?' disabled':'')+'>'
+          + '<label for="fc-'+c.id+'" data-color="'+c.color+'"'+(on?' style="background:'+c.color+'"':'')+'>'
+          + '<span class="ic" aria-hidden="true">'+c.icon+'</span><span class="nm">'+esc(catName(c.id))+'</span></label>';
+      }).join("")
+    + '</div>'+(E ? '<div class="help"><span>'+esc(t("cat_locked"))+'</span></div>' : '')+errBox("cat","e_cat")+'</div>'
+
+    + '<div class="field" id="w-name"><label for="f-name">'+esc(t("f_name"))+req()+'</label>'
+    + '<input type="text" id="f-name" maxlength="100" placeholder="'+esc(t("f_name_ph"))+'" aria-describedby="e-name c-name" value="'+esc(E ? E.name : "")+'">'
+    + '<div class="help"><span>'+esc(t("f_name_help"))+'</span><span id="c-name">0/100</span></div>'
+    + errBox("name","e_name")+'</div>'
+
+    + '<div id="catFields">'+vCatFields()+'</div>'
+
+    + '<div class="field" id="w-price"><label for="f-price">'+esc(t("f_price"))+req()+'</label>'
+    + '<div class="price-row"><div class="inp"><input type="text" id="f-price" inputmode="numeric" placeholder="'+esc(t("price_ph"))+'" aria-describedby="e-price"'
+    + (E && !E.free ? ' value="'+esc(E.price)+'"' : '')+(E && E.free ? ' disabled' : '')+'><span>'+esc(t("currency"))+'</span></div>'
+    + '<label class="check-row"><input type="checkbox" id="f-free"'+(E && E.free ? ' checked' : '')+'> '+esc(t("f_free"))+'</label></div>'
+    + errBox("price","e_price")+'</div>'
+
+    + '<div class="field" id="w-cond"><span class="lbl-plain" id="l-cond">'+esc(t("f_cond"))+req()+'</span>'
+    + '<div class="pick cond-pick" role="radiogroup" aria-labelledby="l-cond">'
+    + CONDITIONS.map(function(c){
+        return '<input type="radio" name="cond" id="fk-'+c.id+'" value="'+c.id+'"'+(E && E.cond===c.id?' checked':'')+'>'
+          + '<label for="fk-'+c.id+'"><span class="dot" style="background:'+c.color+'"></span>'+esc(t("cond_"+c.id))+'</label>';
+      }).join("")
+    + '</div>'+errBox("cond","e_cond")+'</div>'
+
+    + '<div class="field" id="w-contact"><label for="f-contact">'+esc(t("f_contact"))+req()+'</label>'
+    + '<input type="text" id="f-contact" maxlength="80" placeholder="'+esc(t("contact_ph"))+'" autocomplete="email" aria-describedby="e-contact" value="'+esc(E ? E.contact : (curUser() ? curUser().email : ''))+'">'
+    + '<div class="help"><span>'+esc(t("contact_help"))+'</span></div>'
+    + errBox("contact","e_contact")+'</div>'
+
+    + '<div class="field"><label for="f-desc">'+esc(t("f_desc"))+opt()+'</label>'
+    + '<textarea id="f-desc" maxlength="500" placeholder="'+esc(t("desc_ph"))+'" aria-describedby="c-desc">'+esc(E ? E.desc || "" : "")+'</textarea>'
+    + '<div class="help"><span></span><span id="c-desc">0/500</span></div></div>'
+
+    + '<div class="field" id="w-photos"><span class="lbl-plain">'+esc(t("f_photos"))+opt()+'</span>'
+    + '<div id="phBox">'+vPhotoBox()+'</div>'
+    + '<input type="file" id="f-photo" accept="image/*" multiple hidden>'
+    + '<div class="ph-note">'+esc(t("photos_note"))+'</div></div>'
+
+    + '<p class="req-note"><span class="req">*</span> '+esc(t("req_note"))+'</p>'
+    + '<div class="form-actions"><button type="button" class="btn btn-ghost" data-go="'+(E ? 'detail' : 'board')+'">'+esc(t("cancel"))+'</button>'
+    + '<button type="submit" class="btn btn-primary btn-wide">'+esc(t(E ? "save_changes" : "submit_add"))+'</button></div>'
+    + '</form></div></div></main>';
+}
+
+/* ---------- detail (PB-003, PB-012, PB-014) ---------- */
+function vSpecs(l){
+  var rows = [], k = catOf(l).id;
+  var add = function(key, val){ if(val) rows.push('<dt>'+esc(t(key))+'</dt><dd>'+esc(val)+'</dd>'); };
+  add("category", catName(k));
+  if(k==="books"){ var s = subjectOf(l); add("f_subject", s && s.name); add("d_author", l.author); }
+  if(k==="dorm"){ if(l.dims && (l.dims.w||l.dims.d||l.dims.h)) add("d_dims", t("dims_fmt",{w:l.dims.w||"–", d:l.dims.d||"–", h:l.dims.h||"–"})); add("d_place", l.place); }
+  if(k==="elec"){ add("d_brand", l.brand); if(l.working) add("d_working", t("work_"+l.working)); }
+  return '<dl class="specs">'+rows.join("")+'</dl>';
+}
+function isOwnerOf(l){ return !!(l && S.me && l.owner && l.owner === S.me.email); }
+function ownerActions(l, compact){
+  var cls = compact ? ' btn-sm' : '';
+  return '<button class="btn btn-ghost'+cls+'" data-edit="'+esc(l.id)+'">'+esc(t("edit"))+'</button>'
+    + (l.sold
+      ? '<button class="btn btn-primary'+cls+'" data-reactivate="'+esc(l.id)+'">'+esc(t("reactivate"))+'</button>'
+      : '<button class="btn btn-primary'+cls+'" data-sold="'+esc(l.id)+'">'+esc(t("mark_sold"))+'</button>')
+    + '<button class="btn btn-danger-ghost'+cls+'" data-del="'+esc(l.id)+'">'+esc(t("del"))+'</button>';
+}
+function vGallery(l){
+  var refs = photoRefs(l);
+  if(refs.length < 2) return cover(l, true);
+  if(galIdx >= refs.length) galIdx = 0;
+  var k = catOf(l), s = k.id === "books" ? subjectOf(l) : null;
+  return '<div class="gallery"><div class="cover" style="background:'+(s ? s.color : k.color)+'">'
+    + '<img src="'+esc(refSrc(refs[galIdx]))+'" alt="'+esc(t("photo_of",{n:galIdx+1, m:refs.length, t:l.name}))+'">'
+    + (l.sold ? '<span class="sold-badge">'+esc(t("sold"))+'</span>' : '')
+    + '<button type="button" class="gal-nav prev" data-gal="'+((galIdx - 1 + refs.length) % refs.length)+'" aria-label="'+esc(t("gal_prev"))+'">'+I.back+'</button>'
+    + '<button type="button" class="gal-nav next" data-gal="'+((galIdx + 1) % refs.length)+'" aria-label="'+esc(t("gal_next"))+'">'+I.back+'</button>'
+    + '<span class="gal-pos">'+(galIdx+1)+' / '+refs.length+'</span></div>'
+    + '<div class="gal-thumbs">'+refs.map(function(r, i){
+        return '<button type="button" class="gal-th'+(i===galIdx?' on':'')+'" data-gal="'+i+'" aria-label="'+esc(t("photo_n",{n:i+1}))+'" aria-pressed="'+(i===galIdx)+'"><img src="'+esc(refSrc(r))+'" alt=""></button>';
+      }).join("")+'</div></div>';
+}
+function vDetail(){
+  var l = S.listings.find(function(x){return x.id===detailId;});
+  var own = isOwnerOf(l);
+  if(!l || ((l.sold || l.hidden) && !own && !isAdmin())){ view="board"; return vBoard(); }
+  var k = catOf(l), s = k.id==="books" ? subjectOf(l) : null, sc = school(l.school), open = !!revealed[l.id];
+  var rows;
+  if(open){
+    var em = String(l.contact).indexOf("@") > -1;
+    rows = '<div class="c-row">'+(em?I.mail:I.phone)+'<span class="val">'+esc(l.contact)+'</span>'
+      + '<button class="copy" data-copy="'+esc(l.contact)+'" aria-label="'+esc(t("copy_aria"))+'">'+I.copy+'</button></div>';
+  }else{
+    rows = '<p class="c-hidden">'+esc(t("contact_hidden"))+'</p>'
+      + '<button class="btn btn-primary reveal" id="reveal">'+esc(t("show_contact"))+'</button>';
+  }
+  var backLabel = backTo==="mine" ? "back_mine" : backTo==="admin" ? "back_admin" : "back_board";
+  return '<main class="page"><div class="wrap">' + vNotice()
+    + '<button class="back" data-go="'+backTo+'">'+I.back+esc(t(backLabel))+'</button>'
+    + '<div class="detail"><div>'+vGallery(l)+'</div>'
+    + '<div class="d-head"><span class="cat"><span class="dot" style="background:'+(s ? s.color : k.color)+'"></span>'+esc(catName(k.id))+' · '+esc(sc.abbr)+'</span>'
+    + '<h1>'+esc(l.name)+'</h1>'
+    + (l.editedAt ? '<p class="edited">'+esc(t("edited_on",{d:fmtDate(l.editedAt)}))+'</p>' : '')
+    + '<div class="d-meta"><span class="d-price'+(l.free?' free':'')+'">'+esc(priceTxt(l))+'</span>'+condBadge(l.cond)
+    + (l.sold ? '<span class="sold-badge">'+esc(t("sold"))+'</span>' : '')
+    + (l.hidden ? '<span class="sold-badge hid">'+esc(t("hidden_badge"))+'</span>' : '')+'</div>'
+    + vSpecs(l)
+    + '<p class="d-desc">'+esc(l.desc || t("no_desc"))+'</p>'
+    + '<section class="contact"><h2>'+esc(t("contact_t"))+'</h2><div class="contact-in">'
+    + '<span class="av" style="background:'+(s ? s.color : k.color)+'">'+(l.seller ? '<span style="font-family:var(--font-display);font-weight:800;font-size:24px">'+esc(initials(l.seller))+'</span>' : I.user)+'</span>'
+    + '<div class="c-main"><div class="c-name">'+esc(l.seller || t("student_of",{s:sc.abbr}))+'</div>'+rows+'</div>'
+    + '</div></section>'
+    + (own
+      ? '<section class="owner-box"><h3>'+esc(t("owner_t"))+'</h3><p>'+esc(t(l.hidden ? "owner_p_hidden" : l.sold ? "owner_p_sold" : "owner_p"))+'</p>'
+        + '<div class="owner-actions">'+ownerActions(l)+'</div></section>'
+      : '<button class="report-btn" data-report="'+esc(l.id)+'">'+I.flag+esc(t("report_btn"))+'</button>')
+    + '</div></div></div></main>';
+}
+
+/* ---------- my listings (PB-012) ---------- */
+function vMine(){
+  var u = curUser();
+  var list = S.listings.filter(function(l){ return l.owner === u.email; }).reverse();
+  var act = list.filter(function(l){ return !l.sold; }), sold = list.filter(function(l){ return l.sold; });
+  function item(l){ return '<div class="mine-item">'+cardHTML(l)+'<div class="mine-actions">'+ownerActions(l, true)+'</div></div>'; }
+  function sec(title, arr, emptyKey){
+    return '<section class="mine-sec"><h2>'+esc(t(title))+' <span class="n">('+arr.length+')</span></h2>'
+      + (arr.length ? '<div class="grid">'+arr.map(item).join("")+'</div>' : '<p class="page-lead">'+esc(t(emptyKey))+'</p>')
+      + '</section>';
+  }
+  return '<main class="page"><div class="wrap">' + vNotice()
+    + '<h1 class="page-h1">'+esc(t("mine_t"))+'</h1>'
+    + '<p class="page-lead">'+esc(t("mine_lead"))+'</p>'
+    + (list.length
+      ? sec("mine_active", act, "mine_active_empty") + sec("mine_sold", sold, "mine_sold_empty")
+      : '<div class="empty" style="margin-top:24px"><strong>'+esc(t("mine_empty_t"))+'</strong>'+esc(t("mine_empty"))
+        + '<br><button class="btn btn-primary" data-go="form">'+I.plus+esc(t("nav_add"))+'</button></div>')
+    + '</div></main>';
+}
+
+/* ---------- admin (PB-014) — DEMO ONLY, not real security ---------- */
+function reportGroups(){
+  var g = {};
+  REPORTS.filter(function(r){ return r.status === "open"; }).forEach(function(r){
+    var l = S.listings.find(function(x){ return x.id === r.listingId; }); if(!l) return;
+    if(!g[r.listingId]) g[r.listingId] = {l:l, reports:[]};
+    g[r.listingId].reports.push(r);
+  });
+  return Object.keys(g).map(function(k){ var x = g[k];
+    x.last = Math.max.apply(null, x.reports.map(function(r){ return r.createdAt || 0; })); return x; })
+    .sort(function(a,b){ return b.last - a.last; });
+}
+function vAdmin(){
+  var groups = reportGroups();
+  var body = groups.length ? groups.map(function(gr){
+    var l = gr.l, seen = {}, reasons = [];
+    gr.reports.forEach(function(r){
+      var label = t("r_" + (REASONS.indexOf(r.reason) > -1 ? r.reason : "other"));
+      var txt = r.reason === "other" && r.detail ? label + ': „' + r.detail + '“' : label;
+      if(!seen[txt]){ seen[txt] = 1; reasons.push(txt); }
+    });
+    return '<article class="adm-item">'
+      + '<button class="adm-thumb" data-open="'+esc(l.id)+'" aria-label="'+esc(t("adm_open"))+'">'+cover(l,true)+'</button>'
+      + '<div class="adm-main"><h3>'+esc(l.name)+'</h3>'
+      + '<dl class="adm-meta">'
+      + '<div><dt>'+esc(t("adm_seller"))+'</dt><dd>'+esc(l.seller || t("seller_unknown"))+'</dd></div>'
+      + '<div><dt>'+esc(t("adm_reason"))+'</dt><dd>'+reasons.map(esc).join('<br>')+'</dd></div>'
+      + '<div><dt>'+esc(t("adm_date"))+'</dt><dd>'+esc(fmtDate(gr.last))+'</dd></div>'
+      + '<div><dt>'+esc(t("adm_count"))+'</dt><dd>'+gr.reports.length+'</dd></div>'
+      + '<div><dt>'+esc(t("adm_status"))+'</dt><dd><span class="st '+(l.hidden?'off':'on')+'">'+esc(t(l.hidden?"st_hidden":"st_active"))+'</span></dd></div>'
+      + '</dl>'
+      + '<div class="adm-actions">'
+      + (l.hidden ? '<button class="btn btn-primary btn-sm" data-adm-show="'+esc(l.id)+'">'+esc(t("adm_show"))+'</button>'
+                  : '<button class="btn btn-primary btn-sm" data-adm-hide="'+esc(l.id)+'">'+esc(t("adm_hide"))+'</button>')
+      + '<button class="btn btn-ghost btn-sm" data-adm-dismiss="'+esc(l.id)+'">'+esc(t("adm_dismiss"))+'</button>'
+      + '<button class="btn btn-danger-ghost btn-sm" data-adm-del="'+esc(l.id)+'">'+esc(t("adm_del"))+'</button>'
+      + '</div></div></article>';
+  }).join("") : '<div class="empty"><strong>'+esc(t("adm_empty"))+'</strong></div>';
+  return '<main class="page"><div class="wrap">' + vNotice()
+    + '<h1 class="page-h1">'+esc(t("adm_t"))+'</h1>'
+    + '<p class="page-lead" style="margin-bottom:18px">'+esc(t("adm_lead"))+'</p>'
+    + '<div class="adm-list">'+body+'</div>'
+    + '</div></main>';
+}
+
+/* ---------- shared modal pieces ---------- */
+function pwInput(k, ac){
+  return '<div class="pw"><input type="password" id="f-'+k+'" autocomplete="'+ac+'" maxlength="100">'
+    + '<button type="button" class="eye" data-eye="f-'+k+'" aria-label="'+esc(t("eye_show"))+'">'+I.eye+'</button></div>';
+}
+function showErr(k, html){
+  var e = document.getElementById("e-"+k); if(!e) return;
+  e.innerHTML = html || ""; e.hidden = !html;
+  var wr = document.getElementById("w-"+k); if(wr) wr.classList.toggle("has-err", !!html);
+  var inp = document.getElementById("f-"+k); if(inp) inp.setAttribute("aria-invalid", html ? "true" : "false");
+}
+function modalShell(id, labelId, inner, role){
+  return '<div class="modal-bg" id="'+id+'"><div class="modal" role="'+(role||"dialog")+'" aria-modal="true" aria-labelledby="'+labelId+'">'
+    + '<button type="button" class="modal-x" data-close aria-label="'+esc(t("close"))+'">'+I.x+'</button>'+inner+'</div></div>';
+}
+
+/* ---------- login (PB-010) ---------- */
+function vLogin(){
+  return modalShell("mbg", "loginT",
+      '<h2 id="loginT">'+esc(t("login_t"))+'</h2>'
+    + '<p class="lead">'+esc(t("login_lead"))+'</p>'
+    + (afterLogin==="form" ? '<div class="hint">'+I.info+'<span>'+esc(t("login_hint_form"))+'</span></div>' : '')
+    + '<form id="loginF" novalidate>'
+    + '<div class="field" id="w-lemail"><label for="f-lemail">'+esc(t("f_email"))+'</label>'
+    + '<input type="email" id="f-lemail" autocomplete="email" maxlength="80" placeholder="'+esc(t("email_ph"))+'" value="'+esc(loginPrefill)+'">'
+    + '<div class="err" id="e-lemail" hidden></div></div>'
+    + '<div class="field" id="w-lpw"><label for="f-lpw">'+esc(t("f_pw"))+'</label>'+pwInput("lpw","current-password")
+    + '<div class="err" id="e-lpw" hidden></div></div>'
+    + '<button type="submit" class="btn btn-primary btn-block">'+esc(t("login_btn"))+'</button>'
+    + '<div class="alert" id="loginFail" role="alert" hidden>'+I.info+'<span>'+esc(t("login_fail"))+'</span></div>'
+    + '</form>'
+    + '<p class="small">'+esc(t("login_school"))+'</p><hr>'
+    + '<p class="small">'+esc(t("no_reset"))+'</p>'
+    + '<p class="small">'+esc(t("no_account"))+' <button type="button" class="link" id="toRegister">'+esc(t("no_account_link"))+'</button></p>');
+}
+function bindLogin(){
+  document.getElementById("loginF").addEventListener("submit", function(e){
+    e.preventDefault();
+    var email = document.getElementById("f-lemail").value.trim().toLowerCase();
+    var pw = document.getElementById("f-lpw").value;
+    var ee = !email ? t("e_email_empty") : !isEmail(email) ? t("e_email") : "";
+    var pe = !pw ? t("e_pw_empty") : "";
+    showErr("lemail", ee && esc(ee)); showErr("lpw", pe && esc(pe));
+    var fail = document.getElementById("loginFail"); fail.hidden = true;
+    if(ee || pe){ document.getElementById(ee ? "f-lemail" : "f-lpw").focus(); return; }
+    if(!DB){ fail.hidden = false; return; }
+    var btn = e.target.querySelector('button[type=submit]'); btn.disabled = true;
+    (async function(){
+      var u = null;
+      try{ u = await SB.login(email, pw); }catch(x){ u = null; }
+      btn.disabled = false;
+      if(!u){ fail.hidden = false; return; }
+      S.me = {name:"", email:u.email, h:"sb", role:u.role === "admin" ? "admin" : "user"}; save();
+      if(isAdmin()) watchReports();
+      modal = null; var after = afterLogin; afterLogin = null;
+      toast(t("login_ok"));
+      if(after === "form") go("form"); else render();
+    })();
+  });
+}
+function openLogin(after, email){ modal = "login"; afterLogin = after || null; loginPrefill = email || ""; render(); }
+
+/* ---------- registration (PB-017) ---------- */
+function vRegister(){
+  var s = school();
+  return modalShell("rbg", "regT",
+      '<h2 id="regT">'+esc(t("reg_t"))+'</h2>'
+    + '<p class="lead">'+esc(t("reg_lead"))+'</p>'
+    + '<div class="where" style="margin-top:12px"><span class="abbr" style="background:'+s.color+'">'+esc(s.abbr)+'</span>'+esc(t("reg_school",{s:s.abbr}))+'</div>'
+    + '<form id="rf" novalidate>'
+    + '<div class="field" id="w-remail"><label for="f-remail">'+esc(t("f_email"))+req()+'</label>'
+    + '<input type="email" id="f-remail" autocomplete="email" maxlength="80" placeholder="'+esc(t("email_ph"))+'">'
+    + '<div class="err" id="e-remail" hidden></div></div>'
+    + '<div class="field" id="w-rpw"><label for="f-rpw">'+esc(t("f_pw"))+req()+'</label>'+pwInput("rpw","new-password")
+    + '<div class="help"><span>'+esc(t("reg_pw_help"))+'</span></div>'
+    + '<div class="err" id="e-rpw" hidden></div></div>'
+    + '<button type="submit" class="btn btn-primary btn-block">'+esc(t("reg_btn"))+'</button>'
+    + '<div class="alert" id="regFail" role="alert" hidden>'+I.info+'<span id="regFailTxt"></span></div>'
+    + '</form>'
+    + '<p class="small">'+esc(t("have_account"))+' <button type="button" class="link" id="toLogin">'+esc(t("have_account_link"))+'</button></p>');
+}
+function bindRegister(){
+  document.getElementById("rf").addEventListener("submit", function(e){
+    e.preventDefault();
+    var email = document.getElementById("f-remail").value.trim().toLowerCase();
+    var pw = document.getElementById("f-rpw").value;
+    var ee = !email ? t("e_email_empty") : !isEmail(email) ? t("e_email") : "";
+    var pe = !pw ? t("e_pw_empty") : pw.length < 8 ? t("e_pw_short") : "";
+    showErr("remail", ee && esc(ee)); showErr("rpw", pe && esc(pe));
+    var fail = document.getElementById("regFail"); fail.hidden = true;
+    if(ee || pe){ document.getElementById(ee ? "f-remail" : "f-rpw").focus(); return; }
+    var techFail = function(key){ document.getElementById("regFailTxt").textContent = t(key || "e_tech"); fail.hidden = false; };
+    if(!DB){ techFail(); return; }
+    var btn = e.target.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = t("reg_busy");
+    (async function(){
+      try{
+        var res = await SB.register(email, pw);
+        if(res.exists){
+          showErr("remail", esc(t("e_exists"))+' <button type="button" class="link" data-login="'+esc(email)+'">'+esc(t("e_exists_link"))+'</button>');
+          document.getElementById("f-remail").focus(); btn.disabled = false; btn.textContent = t("reg_btn"); return;
+        }
+        S.me = {name:"", email:res.email, h:"sb", role:res.role === "admin" ? "admin" : "user"}; save();
+        if(isAdmin()) watchReports();
+        modal = null; activeKind = "all"; activeSubj = "all"; freshId = null; view = "board";
+        notice = "reg_ok";
+        render(); window.scrollTo(0,0);
+      }catch(err){
+        btn.disabled = false; btn.textContent = t("reg_btn");
+        techFail(err && err.code === "weak_password" ? "e_pw_short" : "e_tech");
+      }
+    })();
+  });
+}
+
+/* ---------- profile: change school (PB-017) ---------- */
+function vProfile(){
+  var u = curUser();
+  return modalShell("pbg", "profT",
+      '<h2 id="profT">'+esc(t("prof_t"))+'</h2>'
+    + '<dl class="specs" style="margin-top:14px"><dt>'+esc(t("prof_email"))+'</dt><dd>'+esc(u.email)+'</dd></dl>'
+    + (isAdmin() ? '<p class="lead">'+esc(t("prof_admin"))+'</p>' : '')
+    + '<form id="profF" novalidate><div class="field"><label for="f-pschool">'+esc(t("prof_school"))+'</label>'
+    + '<select id="f-pschool">'+SCHOOLS.map(function(s){ return '<option value="'+s.id+'"'+(s.id===S.school?' selected':'')+'>'+esc(s.abbr+" – "+s.full)+'</option>'; }).join("")+'</select>'
+    + '<div class="help"><span>'+esc(t("prof_school_help"))+'</span></div></div>'
+    + '<button type="submit" class="btn btn-primary btn-block">'+esc(t("save"))+'</button></form>'
+    + '<div class="modal-actions"><button type="button" class="btn btn-ghost" data-go="mine">'+esc(t("nav_mine"))+'</button>'
+    + (isAdmin() ? '<button type="button" class="btn btn-ghost" data-go="admin">'+esc(t("nav_admin"))+'</button>' : '')
+    + '</div>');
+}
+function bindProfile(){
+  document.getElementById("profF").addEventListener("submit", function(e){
+    e.preventDefault();
+    var v = document.getElementById("f-pschool").value;
+    modal = null;
+    if(v !== S.school){ setSchool(v); toast(t("prof_saved")); }
+    go("board");
+  });
+}
+function setSchool(id){
+  S.school = id; save(); activeKind = "all"; activeSubj = "all";
+}
+
+/* ---------- report (PB-014) ---------- */
+function vReport(){
+  if(modalArg === "done"){
+    return modalShell("xbg", "repT",
+        '<h2 id="repT">'+esc(t("rep_t"))+'</h2>'
+      + '<div class="notice" role="status" style="margin:16px 0 0">'+I.ok+'<span>'+esc(t("rep_thanks"))+'</span></div>'
+      + '<button type="button" class="btn btn-primary btn-block" data-close>'+esc(t("rep_continue"))+'</button>');
+  }
+  return modalShell("xbg", "repT",
+      '<h2 id="repT">'+esc(t("rep_t"))+'</h2>'
+    + '<p class="lead">'+esc(t("rep_lead"))+'</p>'
+    + '<form id="repF" novalidate><div class="field" id="w-reason" style="margin-top:4px">'
+    + '<div class="reasons" role="radiogroup" aria-labelledby="repT">'
+    + REASONS.map(function(r){ return '<label class="reason"><input type="radio" name="reason" value="'+r+'"> <span>'+esc(t("r_"+r))+'</span></label>'; }).join("")
+    + '</div><div class="err" id="e-reason" hidden></div></div>'
+    + '<div class="field" id="w-rdetail" hidden><label for="f-rdetail">'+esc(t("rep_detail"))+req()+'</label>'
+    + '<textarea id="f-rdetail" maxlength="300"></textarea><div class="err" id="e-rdetail" hidden></div></div>'
+    + '<button type="submit" class="btn btn-violet btn-block">'+esc(t("rep_btn"))+'</button>'
+    + '<div class="alert" id="repFail" role="alert" hidden>'+I.info+'<span>'+esc(t("rep_fail"))+'</span></div>'
+    + '</form>');
+}
+function bindReport(){
+  var f = document.getElementById("repF"); if(!f) return;
+  f.addEventListener("change", function(){
+    var r = f.querySelector('input[name=reason]:checked');
+    document.getElementById("w-rdetail").hidden = !(r && r.value === "other");
+    if(r) showErr("reason", "");
+  });
+  f.addEventListener("submit", function(e){
+    e.preventDefault();
+    var r = f.querySelector('input[name=reason]:checked');
+    var detail = document.getElementById("f-rdetail").value.trim();
+    showErr("reason", r ? "" : esc(t("e_reason")));
+    var needDetail = r && r.value === "other" && !detail;
+    showErr("rdetail", needDetail ? esc(t("e_required")) : "");
+    if(!r){ f.querySelector('input[name=reason]').focus(); return; }
+    if(needDetail){ document.getElementById("f-rdetail").focus(); return; }
+    var fail = document.getElementById("repFail"); fail.hidden = true;
+    if(!DB){ fail.hidden = false; return; }
+    var btn = f.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = t("rep_busy");
+    var id = "r" + Date.now() + Math.random().toString(36).slice(2,6);
+    /* Saved for the admin; one report never hides or deletes the listing by itself */
+    DB.collection("reports").doc(id).set({listingId:modalArg, reason:r.value, detail:r.value==="other" ? detail.slice(0,300) : "",
+        reporter:S.me ? S.me.email : null, createdAt:Date.now(), status:"open"})
+      .then(function(){ modalArg = "done"; render(); },
+            function(){ btn.disabled = false; btn.textContent = t("rep_btn"); fail.hidden = false; });
+  });
+}
+
+/* ---------- confirm dialogs (own listings: sold / delete; admin: delete) ---------- */
+function vConfirm(){
+  var kind = modal;   /* "sold" | "del" | "admdel" */
+  var title = kind === "sold" ? "confirm_sold_t" : "confirm_del_t";
+  var text = kind === "sold" ? "confirm_sold" : "confirm_del";
+  var yes = kind === "sold" ? "mark_sold" : kind === "admdel" ? "adm_del_yes" : "del";
+  return '<div class="modal-bg" id="cbg"><div class="modal" role="alertdialog" aria-modal="true" aria-labelledby="cT" aria-describedby="cD">'
+    + '<h2 id="cT">'+esc(t(title))+'</h2>'
+    + '<p class="modal-text" id="cD">'+esc(t(text))+'</p>'
+    + '<div class="modal-actions"><button type="button" class="btn btn-ghost" id="cNo">'+esc(t("cancel"))+'</button>'
+    + '<button type="button" class="btn '+(kind==="sold"?'btn-primary':'btn-danger')+'" id="cYes">'+esc(t(yes))+'</button></div>'
+    + '</div></div>';
+}
+
+/* ---------- simulated server checks (PROTOTYPE: the app has no backend) ----------
+   Before every protected write we re-read the account and the listing from the
+   shared database and check them, as a server would. A determined team member
+   could still bypass this from the browser console: it is not real security. */
+async function verifySession(){
+  if(!S.me || !DB) return null;
+  var u = await SB.whoami();
+  return (u && u.email === S.me.email) ? u : null;
+}
+async function checkOwner(id){
+  var acc = await verifySession(); if(!acc) return {err:"no_perm"};
+  var snap; try{ snap = await DB.doc("listings/" + id).get(); }catch(e){ return {err:"net"}; }
+  if(!snap.exists) return {err:"net"};
+  var d = snap.data();
+  if(d.owner !== acc.email) return {err:"no_perm"};
+  return {data:d};
+}
+async function checkAdmin(){ var acc = await verifySession(); return !!(acc && acc.role === "admin"); }
+
+async function doMarkSold(id){
+  var c = await checkOwner(id);
+  if(c.err){ toast(t(c.err === "no_perm" ? "no_perm" : "sold_fail")); return; }
+  if(c.data.sold){ toast(t("already_sold")); return; }
+  try{ await DB.doc("listings/" + id).update({sold:true});
+    var l = S.listings.find(function(x){ return x.id === id; }); if(l) l.sold = true;
+    toast(t("sold_ok")); render();
+  }catch(e){ toast(t("sold_fail")); }
+}
+async function doReactivate(id){
+  var c = await checkOwner(id);
+  if(c.err){ toast(t(c.err === "no_perm" ? "no_perm" : "change_fail")); return; }
+  try{ await DB.doc("listings/" + id).update({sold:false});
+    var l = S.listings.find(function(x){ return x.id === id; }); if(l) l.sold = false;
+    toast(t("react_ok")); render();
+  }catch(e){ toast(t("change_fail")); }
+}
+async function removeListing(id, refs){
+  await DB.doc("listings/" + id).delete();
+  (refs || []).forEach(function(r){ if(ASSETS && /^[0-9a-f]{32}$/.test(r || "")) ASSETS.delete(r).catch(function(){}); });
+  S.listings = S.listings.filter(function(x){ return x.id !== id; });
+  REPORTS.filter(function(r){ return r.listingId === id; }).forEach(function(r){
+    DB.doc("reports/" + r.id).delete().catch(function(){}); });
+}
+async function doDelete(id){
+  var c = await checkOwner(id);
+  if(c.err){ modal = null; render(); toast(t(c.err === "no_perm" ? "no_perm" : "del_fail")); return; }
+  try{ await removeListing(id, photoRefs(c.data));
+    modal = null; freshId = null; detailId = null; view = "mine"; backTo = "board";
+    notice = "del_ok"; render(); window.scrollTo(0,0);
+  }catch(e){ modal = null; render(); toast(t("del_fail")); }
+}
+async function adminWrite(fn, okKey){
+  if(!(await checkAdmin())){ toast(t("no_perm")); return; }
+  try{ await fn(); toast(t(okKey)); render(); }catch(e){ toast(t("change_fail")); }
+}
+
+/* ---------- render & events ---------- */
+function render(){
+  document.documentElement.lang = LANG;
+  if(view==="onboard" || !S.school){ view="onboard"; modal=null; app.innerHTML = vOnboard(); return; }
+  if(view==="form" && !curUser()){ view = "board"; modal = "login"; afterLogin = "form"; editId = null; }
+  if(view==="form" && editId && !isOwnerOf(editListing())){ editId = null; view = "board"; }
+  if(view==="mine" && !curUser()) view = "board";
+  if(view==="admin" && !isAdmin()) view = "board";
+  if(view==="register"){ view = "board"; modal = "register"; }
+  if(modal==="profile" && !curUser()) modal = null;
+  var body = view==="form" ? vForm() : view==="detail" ? vDetail() : view==="mine" ? vMine() : view==="admin" ? vAdmin() : vBoard();
+  var m = modal==="login" ? vLogin() : modal==="register" ? vRegister() : modal==="profile" ? vProfile()
+    : modal==="report" ? vReport() : (modal==="sold" || modal==="del" || modal==="admdel") ? vConfirm() : "";
+  app.innerHTML = vNav() + body + m;
+  var nav = app.querySelector(".nav");
+  if(nav) document.documentElement.style.setProperty("--nav-h", nav.offsetHeight + "px");
+  if(view==="form") bindForm();
+  if(modal==="login"){ bindLogin(); var f = document.getElementById(loginPrefill ? "f-lpw" : "f-lemail"); if(f) f.focus(); }
+  if(modal==="register"){ bindRegister(); var fr = document.getElementById("f-remail"); if(fr) fr.focus(); }
+  if(modal==="profile"){ bindProfile(); }
+  if(modal==="report"){ bindReport(); var fx = app.querySelector('#repF input, .modal [data-close]'); if(fx) fx.focus(); }
+  if(modal==="sold" || modal==="del" || modal==="admdel"){ var n = document.getElementById("cNo"); if(n) n.focus(); }
+}
+function closeModal(){ modal = null; modalArg = null; afterLogin = null; render(); }
+document.addEventListener("keydown", function(e){ if(e.key === "Escape" && modal) closeModal(); });
+
+/* PB-004: live search, 300 ms debounce, Enter never reloads */
+function clearSearch(){
+  clearTimeout(searchT); query = "";
+  var q = document.getElementById("q"); if(q){ q.value = ""; q.focus(); }
+  var x = document.getElementById("clearSearch"); if(x) x.hidden = true;
+  updateResults();
+}
+app.addEventListener("input", function(e){
+  if(e.target.id !== "q") return;
+  query = e.target.value;
+  document.getElementById("clearSearch").hidden = !query;
+  clearTimeout(searchT);
+  searchT = setTimeout(updateResults, 300);
+});
+app.addEventListener("keydown", function(e){
+  if(e.target.id === "q" && e.key === "Enter"){ e.preventDefault(); clearTimeout(searchT); updateResults(); }
+  if(e.target.id === "q" && e.key === "Escape" && query){ e.preventDefault(); e.stopPropagation(); clearSearch(); }
+});
+app.addEventListener("search", function(e){ if(e.target.id === "q" && !e.target.value) clearSearch(); }, true);
+function go(v){
+  modal = null; modalArg = null; notice = null; freshId = null;
+  if(v==="form" && !curUser()){ openLogin("form"); return; }
+  if(v !== "form") editId = null;
+  view = v;
+  if(v==="form"){ var E = editListing(); formCat = E ? catOf(E).id : null;
+    formPhotos = E ? photoRefs(E).map(function(r){ return {ref:r, url:refSrc(r)}; }) : []; }
+  if(v==="detail") galIdx = 0;
+  render(); window.scrollTo(0,0);
+}
+
+app.addEventListener("click", function(e){
+  var t0, a = function(sel){ return e.target.closest(sel); };
+  if((t0 = a("[data-lang]"))){ setLang(t0.getAttribute("data-lang")); return; }
+  if((t0 = a("[data-pick]"))){ pending = t0.getAttribute("data-pick"); render();
+    var b = app.querySelector('[data-pick="'+pending+'"]'); if(b) b.focus(); return; }
+  if(a("#onbGo")){ if(!pending){ return; }
+    var changed = S.school !== pending; setSchool(pending); freshId = null;
+    if(changed) toast(t("welcome_board",{s:school().abbr})); go("board"); return; }
+  if(a("#onbCancel")){ pending = S.school; go("board"); return; }
+  if(a("#chgSchool")){ pending = S.school; go("onboard"); return; }
+  if(a("#logoHome")){ activeKind = "all"; activeSubj = "all"; query = ""; clearTimeout(searchT); go("board"); return; }
+  if(a("#closeNotice")){ freshId = null; notice = null; render(); return; }
+  if((t0 = a("[data-eye]"))){
+    var pwi = document.getElementById(t0.getAttribute("data-eye")), show = pwi.type === "password";
+    pwi.type = show ? "text" : "password"; t0.innerHTML = show ? I.eyeOff : I.eye;
+    t0.setAttribute("aria-label", t(show ? "eye_hide" : "eye_show")); return; }
+  if((t0 = a("[data-login]"))){ openLogin(null, t0.getAttribute("data-login")); return; }
+  if(a("#openLogin") || a("#toLogin")){ openLogin(); return; }
+  if(a("#openRegister") || a("#toRegister")){ modal = "register"; afterLogin = null; render(); return; }
+  if(a("#openProfile")){ modal = "profile"; render(); return; }
+  if(a("#logout")){ SB.logout(); S.me = null; save(); modal = null; notice = null;
+    if(view==="mine" || view==="form" || view==="admin") view = "board"; if(view==="detail") backTo = "board";
+    render(); toast(t("logged_out")); return; }
+  if(a("[data-close]") || a("#cNo") || (e.target.classList && e.target.classList.contains("modal-bg"))){ closeModal(); return; }
+  /* own listings */
+  if((t0 = a("[data-sold]"))){ var ls = S.listings.find(function(x){ return x.id === t0.getAttribute("data-sold"); });
+    if(!isOwnerOf(ls)){ toast(t("no_perm")); return; }
+    if(ls.sold){ toast(t("already_sold")); return; }
+    modal = "sold"; modalArg = ls.id; render(); return; }
+  if((t0 = a("[data-reactivate]"))){ var lr = S.listings.find(function(x){ return x.id === t0.getAttribute("data-reactivate"); });
+    if(!isOwnerOf(lr)){ toast(t("no_perm")); return; }
+    t0.disabled = true; doReactivate(lr.id); return; }
+  if((t0 = a("[data-del]"))){ var ld = S.listings.find(function(x){ return x.id === t0.getAttribute("data-del"); });
+    if(!isOwnerOf(ld)){ toast(t("no_perm")); return; }
+    modal = "del"; modalArg = ld.id; render(); return; }
+  if(a("#cYes")){ var yb = document.getElementById("cYes"); yb.disabled = true; yb.textContent = t("working");
+    var id = modalArg, kind = modal;
+    if(kind === "sold"){ modal = null; modalArg = null; render(); doMarkSold(id); }
+    else if(kind === "del"){ doDelete(id); }
+    else if(kind === "admdel"){ modal = null; modalArg = null; render();
+      adminWrite(function(){ var l = S.listings.find(function(x){ return x.id === id; }); return removeListing(id, l ? photoRefs(l) : []); }, "adm_deleted"); }
+    return; }
+  /* report + admin */
+  if((t0 = a("[data-report]"))){ modal = "report"; modalArg = t0.getAttribute("data-report"); render(); return; }
+  if((t0 = a("[data-adm-hide]"))){ var hid = t0.getAttribute("data-adm-hide");
+    adminWrite(function(){ return DB.doc("listings/"+hid).update({hidden:true}).then(function(){ var l = S.listings.find(function(x){ return x.id===hid; }); if(l) l.hidden = true; }); }, "adm_hidden_ok"); return; }
+  if((t0 = a("[data-adm-show]"))){ var sid = t0.getAttribute("data-adm-show");
+    adminWrite(function(){ return DB.doc("listings/"+sid).update({hidden:false}).then(function(){ var l = S.listings.find(function(x){ return x.id===sid; }); if(l) l.hidden = false; }); }, "adm_shown_ok"); return; }
+  if((t0 = a("[data-adm-dismiss]"))){ var did = t0.getAttribute("data-adm-dismiss");
+    adminWrite(function(){ return Promise.all(REPORTS.filter(function(r){ return r.listingId===did && r.status==="open"; }).map(function(r){
+      r.status = "rejected"; return DB.doc("reports/"+r.id).update({status:"rejected"}); })); }, "adm_dismissed"); return; }
+  if((t0 = a("[data-adm-del]"))){ modal = "admdel"; modalArg = t0.getAttribute("data-adm-del"); render(); return; }
+  if(a("#clearSearch") || a("#cancelSearch")){ clearSearch(); return; }
+  if(a("#showAll")){ activeKind = "all"; activeSubj = "all"; render(); return; }
+  if((t0 = a("[data-edit]"))){ var le = S.listings.find(function(x){ return x.id === t0.getAttribute("data-edit"); });
+    if(!isOwnerOf(le)){ toast(t("no_perm")); return; }
+    if(view !== "detail") backTo = view === "mine" ? "mine" : backTo;
+    editId = le.id; detailId = le.id; go("form"); return; }
+  if((t0 = a("[data-go]"))){ if(t0.getAttribute("data-go") === "form") editId = null; go(t0.getAttribute("data-go")); return; }
+  if((t0 = a("[data-kind]"))){ activeKind = t0.getAttribute("data-kind"); activeSubj = "all"; render(); return; }
+  if((t0 = a("[data-subj]"))){ activeSubj = t0.getAttribute("data-subj"); render(); return; }
+  if((t0 = a("[data-open]"))){ backTo = view==="mine" ? "mine" : view==="admin" ? "admin" : "board"; detailId = t0.getAttribute("data-open"); go("detail"); return; }
+  if(a("#reveal")){ revealed[detailId] = true; render(); return; }
+  if((t0 = a("[data-gal]"))){ galIdx = Number(t0.getAttribute("data-gal")) || 0; var gy = window.scrollY; render(); window.scrollTo(0, gy); return; }
+  if((t0 = a("[data-copy]"))){
+    var val = t0.getAttribute("data-copy"), btn = t0;
+    var fallback = function(){ var sp = btn.parentNode.querySelector(".val"); var r = document.createRange();
+      r.selectNodeContents(sp); var sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      toast(t("copy_fallback")); };
+    try{
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        navigator.clipboard.writeText(val).then(function(){ toast(t("copied",{v:val})); }, fallback);
+      } else fallback();
+    }catch(err){ fallback(); }
+  }
+});
+
+function bindForm(){
+  function paint(name){
+    app.querySelectorAll('input[name='+name+'] + label').forEach(function(lb){
+      var inp = document.getElementById(lb.getAttribute("for"));
+      lb.style.background = inp.checked ? lb.getAttribute("data-color") : "";
+    });
+  }
+  function counter(inputId, outId, max){
+    var el = document.getElementById(inputId), out = document.getElementById(outId);
+    var up = function(){ out.textContent = el.value.length + "/" + max; };
+    el.addEventListener("input", up); up();
+  }
+  counter("f-name","c-name",100); counter("f-desc","c-desc",500);
+  var form = document.getElementById("lf");
+  form.addEventListener("change", function(e){
+    var n = e.target.name;
+    if(n === "cat" && !editId){ formCat = e.target.value; paint("cat"); setErr("cat", false);
+      document.getElementById("catFields").innerHTML = vCatFields(); }
+    if(n === "subject"){ paint("subject"); setErr("subject", false); }
+    if(n === "working") setErr("working", false);
+    if(n === "cond") setErr("cond", false);
+  });
+  var free = document.getElementById("f-free"), price = document.getElementById("f-price");
+  free.addEventListener("change", function(){ price.disabled = free.checked; if(free.checked){ price.value=""; setErr("price", false); } });
+  var ph = document.getElementById("f-photo");
+  function redrawPhotos(){ document.getElementById("phBox").innerHTML = vPhotoBox(); }
+  function addFile(f){
+    return new Promise(function(done){
+      var rd = new FileReader();
+      rd.onload = function(ev){
+        var img = new Image();
+        img.onload = function(){
+          var max = 1000, sc = Math.min(1, max/Math.max(img.width,img.height));
+          var cv = document.createElement("canvas"); cv.width = Math.round(img.width*sc); cv.height = Math.round(img.height*sc);
+          cv.getContext("2d").drawImage(img,0,0,cv.width,cv.height);
+          var url; try{ url = cv.toDataURL("image/jpeg",0.8); }catch(x){ url = ev.target.result; }
+          if(formPhotos.length >= MAX_PHOTOS){ done(); return; }
+          var item = {url:url, blob:null}; formPhotos.push(item); redrawPhotos();
+          try{ cv.toBlob(function(b){ item.blob = b; done(); }, "image/jpeg", 0.8); }catch(x){ done(); }
+        };
+        img.onerror = function(){ done(); };
+        img.src = ev.target.result;
+      };
+      rd.onerror = function(){ done(); };
+      rd.readAsDataURL(f);
+    });
+  }
+  ph.addEventListener("change", function(){
+    var files = Array.prototype.slice.call(ph.files || []), room = MAX_PHOTOS - formPhotos.length;
+    if(files.length > room) toast(t("photo_limit"));
+    files.slice(0, Math.max(0, room)).reduce(function(p, f){ return p.then(function(){ return addFile(f); }); }, Promise.resolve())
+      .then(function(){ ph.value = ""; redrawPhotos(); });
+  });
+  document.getElementById("phBox").addEventListener("click", function(e){
+    var b = e.target.closest("[data-ph-rm]"); if(!b) return;
+    formPhotos.splice(Number(b.getAttribute("data-ph-rm")), 1); redrawPhotos();
+  });
+  /* Upload new photos; keep existing ones. Returns the list of references to save. */
+  async function savePhotos(){
+    var out = [], failed = false, budget = 200000;
+    for(var k = 0; k < Math.min(formPhotos.length, MAX_PHOTOS); k++){
+      var p = formPhotos[k];
+      if(p.ref){ out.push(p.ref); continue; }
+      if(ASSETS && p.blob){
+        try{ var up = await ASSETS.upload(p.blob, {type:"image/jpeg"}); out.push(up.id); continue; }catch(x){ failed = true; continue; }
+      }
+      if(p.url && p.url.length < 150000 && budget - p.url.length > 0){ budget -= p.url.length; out.push(p.url); } else failed = true;
+    }
+    return {refs:out, failed:failed};
+  }
+  function setErr(k, on){
+    var el = document.getElementById("e-"+k); if(!el) return;
+    el.hidden = !on;
+    document.getElementById("w-"+k).classList.toggle("has-err", on);
+    var inp = document.getElementById("f-"+k); if(inp) inp.setAttribute("aria-invalid", on ? "true" : "false");
+  }
+  form.addEventListener("submit", function(e){
+    e.preventDefault();
+    var v = function(id){ var el = document.getElementById(id); return el ? el.value.trim() : ""; };
+    var name = v("f-name");
+    var subjEl = app.querySelector('input[name=subject]:checked');
+    var condEl = app.querySelector('input[name=cond]:checked');
+    var workEl = app.querySelector('input[name=working]:checked');
+    var pr = price.value.trim().replace(/\s/g,"");
+    var contact = v("f-contact");
+    var dims = formCat === "dorm" ? {w:v("f-dim-w"), d:v("f-dim-d"), h:v("f-dim-h")} : null;
+    var dimsOk = !dims || ["w","d","h"].every(function(k){ return !dims[k] || /^\d{1,4}$/.test(dims[k]); });
+    var errs = {
+      cat: !formCat,
+      name: !name,
+      subject: formCat === "books" && !subjEl,
+      dims: !dimsOk,
+      working: formCat === "elec" && !workEl,
+      price: !(free.checked || (/^\d+$/.test(pr) && Number(pr) > 0)),
+      cond: !condEl,
+      contact: !(isEmail(contact) || isPhone(contact))
+    };
+    var order = ["cat","name","subject","dims","working","price","cond","contact"];
+    order.forEach(function(k){ setErr(k, errs[k]); });
+    var first = order.find(function(k){ return errs[k]; });
+    if(first){
+      var tgt = document.getElementById("f-"+first) || app.querySelector('#w-'+first+' input');
+      if(tgt){ tgt.focus(); }
+      document.getElementById("w-"+first).scrollIntoView({block:"center", behavior:"smooth"});
+      return;
+    }
+    if(!DB){ toast(t("err_nodb")); return; }
+    if(editId){
+      /* PB-011: everything except the category (and school) can change */
+      var eid = editId, patch = {name:name.slice(0,100), price: free.checked ? 0 : parseInt(pr,10), free: free.checked,
+        cond: condEl.value, contact: contact, desc: v("f-desc").slice(0,500), editedAt: Date.now()};
+      if(formCat === "books"){ patch.subject = subjEl.value; patch.author = v("f-author").slice(0,80); }
+      if(formCat === "dorm"){ patch.dims = (dims.w||dims.d||dims.h) ? {w:dims.w ? Number(dims.w) : null, d:dims.d ? Number(dims.d) : null, h:dims.h ? Number(dims.h) : null} : null; patch.place = v("f-place").slice(0,80); }
+      if(formCat === "elec"){ patch.brand = v("f-brand").slice(0,80); patch.working = workEl.value; }
+      var ebtn = e.target.querySelector('button[type=submit]'); ebtn.disabled = true; ebtn.textContent = t("saving");
+      (async function(){
+        var c = await checkOwner(eid);
+        if(c.err){ ebtn.disabled = false; ebtn.textContent = t("save_changes"); toast(t(c.err === "no_perm" ? "no_perm" : "edit_fail")); return; }
+        var oldRefs = photoRefs(c.data);
+        try{
+          var sp = await savePhotos(); if(sp.failed) toast(t("photo_fail_edit"));
+          patch.photos = sp.refs; patch.photo = sp.refs[0] || null;
+          await DB.doc("listings/" + eid).update(patch);
+          oldRefs.forEach(function(r){ if(sp.refs.indexOf(r) < 0 && ASSETS && /^[0-9a-f]{32}$/.test(r)) ASSETS.delete(r).catch(function(){}); });
+          var cur = S.listings.find(function(x){ return x.id === eid; }); if(cur) Object.assign(cur, patch);
+          editId = null; detailId = eid; freshId = null; view = "detail"; notice = "edited";
+          render(); window.scrollTo(0,0);
+        }catch(err){ ebtn.disabled = false; ebtn.textContent = t("save_changes"); toast(t("edit_fail")); }
+      })();
+      return;
+    }
+    var me = curUser(), id = "l" + Date.now() + Math.random().toString(36).slice(2,6);
+    var l = {school:S.school, cat:formCat, name:name.slice(0,100),
+      price: free.checked ? 0 : parseInt(pr,10), free: free.checked, cond: condEl.value,
+      contact: contact, desc: v("f-desc").slice(0,500), photo: null, photos: [],
+      owner: me.email, seller: displayName(me), sold: false, hidden: false, createdAt: Date.now()};
+    if(formCat === "books"){ l.subject = subjEl.value; l.author = v("f-author").slice(0,80); }
+    if(formCat === "dorm"){ l.dims = {w:dims.w ? Number(dims.w) : null, d:dims.d ? Number(dims.d) : null, h:dims.h ? Number(dims.h) : null}; l.place = v("f-place").slice(0,80); }
+    if(formCat === "elec"){ l.brand = v("f-brand").slice(0,80); l.working = workEl.value; }
+    var btn = e.target.querySelector('button[type=submit]'); btn.disabled = true; btn.textContent = t("saving");
+    (async function(){
+      try{
+        var sp = await savePhotos(); if(sp.failed) toast(t("photo_fail"));
+        l.photos = sp.refs; l.photo = sp.refs[0] || null;
+        await DB.collection("listings").doc(id).set(l);
+        activeKind = "all"; activeSubj = "all"; query = ""; freshId = id; notice = "added";
+        view = "board"; render(); window.scrollTo(0,0);
+      }catch(err){
+        btn.disabled = false; btn.textContent = t("submit_add");
+        toast(t(err && err.code === "invalid_argument" ? "err_perm_add" : err && err.code === "quota_exceeded" ? "err_quota" : "err_save"));
+      }
+    })();
+  });
+}
+
+/* ---------- shared data: listings, accounts, reports in db; photos in assets ---------- */
+var DB = null, ASSETS = null, dbState = "loading", loadTimer = null, reportsOn = false;
+function acctKey(email){ return String(email).toLowerCase().replace(/[^a-z0-9_\-.~:@+]/g, "_"); }
+function refresh(){
+  /* never wipe what someone is typing */
+  if(view==="form" || view==="onboard" || modal==="login" || modal==="register" || modal==="report" || modal==="profile") return;
+  var a = document.activeElement;
+  if(view==="board" && a && a.id==="q"){ updateResults(); return; }
+  render();
+}
+function watchReports(){
+  if(reportsOn || !DB) return; reportsOn = true;
+  DB.collection("reports").onSnapshot(function(snap){
+    REPORTS = snap.docs.map(function(d){ var x = Object.assign({}, d.data()); x.id = d.id; return x; });
+    if(view === "admin") refresh();
+  }, function(){ reportsOn = false; });
+}
+(async function initData(){
+  try{
+    var c = window.claude;
+    DB = (c && c.use) ? await c.use("db") : null;
+    if(!DB){ dbState = "off"; refresh(); return; }
+    loadTimer = setTimeout(function(){ if(dbState === "loading"){ dbState = "slow"; refresh(); } }, 10000);
+    DB.collection("listings").onSnapshot(function(snap){
+      clearTimeout(loadTimer); dbState = "ready";
+      S.listings = snap.docs.map(function(d){ var x = Object.assign({}, d.data()); x.id = d.id; return x; })
+        .sort(function(a,b){ return (a.createdAt || 0) - (b.createdAt || 0); });
+      refresh();
+    }, function(){ clearTimeout(loadTimer); dbState = S.listings.length ? "ready" : "off"; refresh(); });
+    if(S.me){ verifySession().then(function(acc){
+      if(!acc){ S.me = null; save(); refresh(); return; }
+      S.me.role = acc.role === "admin" ? "admin" : "user"; save();
+      if(isAdmin()) watchReports();
+      refresh(); }); }
+    try{ ASSETS = await c.use("assets"); }catch(x){ ASSETS = null; }
+  }catch(e){ dbState = "off"; refresh(); }
+})();
+
+render();
+
+})();
+</script>
+
+</body></html>
